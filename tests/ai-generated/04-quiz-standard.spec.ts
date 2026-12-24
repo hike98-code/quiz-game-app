@@ -251,4 +251,51 @@ test.describe('퀴즈 진행 - 일반 및 카테고리 모드', () => {
     await expect(page.getByText('/ 44')).toBeVisible();
     await expect(page.getByText('Q1.')).toBeVisible();
   });
+
+  for (const [index, profile, category] of [[0, '미취학아동', 'safety'], [1, '초등학생', 'taekwondo'], [2, '중학생', 'science'], [3, '일반', 'history']] as const)
+  for (const [mode, label] of [['all', '전체 도전'], ['category', '카테고리별'], ['speed', '스피드 퀴즈']]) {
+    test(`TC-92: PC 화면에서 퀴즈 진행 화면에 스크롤 없음 - ${profile} ${label}`, async ({ page }) => {
+      for (const viewport of [{ width: 1920, height: 945 }, { width: 1280, height: 585 }]) {
+        // 1. PC 크기 화면에서 해당 프로필과 게임 모드로 퀴즈를 시작한다
+        await page.setViewportSize(viewport);
+        await page.goto('/');
+        await page.getByRole('button', { name: '✏️ 퀴즈 시작하기' }).click();
+        await page.locator('.profile-card').nth(index).click();
+        await page.locator('#btn-profile-next').click();
+        await page.locator(`.mode-card[data-id="${mode}"]`).click();
+        if (mode === 'category') await page.locator(`.cat-card[data-id="${category}"]`).click();
+        await page.getByRole('button', { name: '▶ 시작하기' }).click();
+
+        // expect: 보기가 문제 카드 오른쪽에 나란히 표시된다
+        const card = (await page.locator('.quiz-question-card').boundingBox())!;
+        const options = (await page.locator('#quiz-options').boundingBox())!;
+        expect(options.x).toBeGreaterThanOrEqual(card.x + card.width);
+
+        // 2. 모든 문제에서 답을 고르기 전, 힌트를 펼치고 정답·오답을 고른 후의 화면 높이를 확인한다
+        // expect: 어떤 상태에서도 세로·가로 스크롤이 생기지 않는다
+        const overflow: string[] = await page.evaluate(async () => {
+          // 화면 전환 애니메이션(8px 이동)이 끝난 뒤 측정
+          await Promise.all(document.getElementById('quiz-screen')!.getAnimations().map(a => a.finished));
+          const el = document.documentElement, bad: string[] = [];
+          const questions = eval('gameState.questions');
+          const check = (id: string, state: string) => {
+            if (el.scrollHeight > innerHeight || el.scrollWidth > innerWidth) bad.push(`${id} ${state}`);
+          };
+          questions.forEach((q: any, i: number) => {
+            for (const correct of [true, false]) {
+              eval(`gameState.currentIndex = ${i}; gameState.combo = 9; renderQuestion(${i})`);
+              check(q.id, '답 고르기 전');
+              eval(`handleAnswer(${correct ? q.answer : (q.answer + 1) % 4}); showHint(); stopSpeech()`);
+              check(q.id, correct ? '정답' : '오답');
+            }
+          });
+          return bad;
+        });
+        expect(overflow).toEqual([]);
+
+        // expect: '다음 문제'(마지막 문제는 '결과 보기') 버튼이 화면 안에 보인다
+        await expect(page.locator('#btn-next')).toBeInViewport({ ratio: 1 });
+      }
+    });
+  }
 });

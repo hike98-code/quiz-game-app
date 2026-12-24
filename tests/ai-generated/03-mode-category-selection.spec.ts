@@ -205,4 +205,33 @@ test.describe('모드 및 카테고리 선택 화면 (Mode & Category Selection 
       })).toBe(true);
     }
   });
+
+  test('TC-91: PC 화면에서 모든 프로필의 카테고리 전체가 스크롤 없이 한 화면에 표시', async ({ page }) => {
+    for (const profile of ['preschool', 'elementary', 'middle', 'general'] as const)
+    for (const viewport of [{ width: 1920, height: 945 }, { width: 1366, height: 633 }, { width: 1280, height: 585 }]) {
+      // 1. PC 크기 화면에서 각 프로필 → '카테고리별'을 선택한다
+      await page.setViewportSize(viewport);
+      await page.goto('/');
+      await navigateToModeScreen(page, profile);
+      await page.locator('.mode-card[data-id="category"]').click();
+      await expect(page.locator('#cat-section .cat-card').first()).toBeVisible();
+
+      // expect: 페이지에 세로·가로 스크롤이 생기지 않는다
+      const m = await page.evaluate(async () => {
+        // 화면 전환 애니메이션(8px 이동)이 끝난 뒤 측정
+        await Promise.all(document.getElementById('category-screen')!.getAnimations().map(a => a.finished));
+        return {
+          w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight,
+        };
+      });
+      expect(m.h).toBeLessThanOrEqual(viewport.height);
+      expect(m.w).toBeLessThanOrEqual(viewport.width);
+
+      // expect: 모든 카테고리 카드와 시작 버튼이 화면 안에 보인다
+      for (const card of await page.locator('#cat-section .cat-card').all()) {
+        await expect(card).toBeInViewport({ ratio: 1 });
+      }
+      await expect(page.locator('#btn-start')).toBeInViewport({ ratio: 1 });
+    }
+  });
 });

@@ -85,7 +85,7 @@ npx playwright test  # 전체 실행 (로컬 서버 자동 기동)
 npm run test:ui      # Playwright UI 모드
 ```
 
-- `tests/ai-generated/` — 테스트 계획서(`specs/quiz-app-test-plan.md`)를 기반으로 화면별로 나눈 스위트 (90 TC)
+- `tests/ai-generated/` — 테스트 계획서(`specs/quiz-app-test-plan.md`)를 기반으로 화면별로 나눈 스위트 (92 TC)
 - `tests/quiz.spec.ts` — 초기 단일 파일 스위트 (10 TC)
 - 미취학 TTS 테스트는 `speechSynthesis`를 모킹해 읽는 문장을 검증
 
