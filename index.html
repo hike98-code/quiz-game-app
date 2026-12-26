@@ -367,6 +367,7 @@
     }
 
     .cat-count {
+      white-space: nowrap;
       font-size: 0.78rem;
       font-weight: 500;
       color: var(--color-text-sub);
@@ -5629,6 +5630,735 @@
         explanation: '트라이튼 왕은 딸의 마음을 이해하고 에리얼을 사람으로 만들어 주었어요. 에리얼은 에릭 왕자와 결혼했어요.',
       },
 
+      /* ──── 미취학아동: 과학 확대 (PS-331~350) 20문제 ──── */
+      {
+        id: 'PS-331', profile: 'preschool', category: 'science', difficulty: 'easy',
+        question: '이 가운데 가장 가벼운 것은 무엇일까요?',
+        options: ['벽돌', '수박', '깃털', '두꺼운 책'],
+        optionImages: ['🧱', '🍉', '🪶', '📚'],
+        answer: 2,
+        hint: '후 하고 불면 멀리 날아가요.',
+        explanation: '깃털은 아주 가벼워서 바람에 둥실둥실 날아가요. 벽돌, 수박, 두꺼운 책은 무거워서 불어도 꼼짝하지 않아요.',
+      },
+      {
+        id: 'PS-332', profile: 'preschool', category: 'science', difficulty: 'easy',
+        question: '몸에서 실을 뽑아 그물 같은 집을 짓고, 다리가 8개인 동물은 누구일까요?',
+        options: ['거미', '꿀벌', '개미', '나비'],
+        optionImages: ['🕷️', '🐝', '🐜', '🦋'],
+        answer: 0,
+        hint: '집에 걸린 벌레를 잡아먹어요.',
+        explanation: '거미는 끈끈한 실로 그물 집을 지어요. 곤충은 다리가 6개인데, 거미는 다리가 8개라서 곤충이 아니에요.',
+      },
+      {
+        id: 'PS-333', profile: 'preschool', category: 'science', difficulty: 'easy',
+        question: '무거운 짐을 옮길 때 힘이 가장 적게 드는 방법은 무엇일까요?',
+        options: ['머리에 이고 가기', '바닥에 끌고 가기', '한 손으로 들기', '수레에 실어 밀기'],
+        optionImages: ['🙆', '🥵', '💪', '🛒'],
+        answer: 3,
+        hint: '동그란 바퀴가 데굴데굴 굴러가요.',
+        explanation: '바퀴는 데굴데굴 잘 굴러가서 무거운 짐도 쉽게 옮길 수 있어요. 바닥에 그냥 끌면 힘이 훨씬 많이 들어요.',
+      },
+      {
+        id: 'PS-334', profile: 'preschool', category: 'science', difficulty: 'easy',
+        question: '땅속에서 자라서, 흙을 파고 캐내어 먹는 것은 무엇일까요?',
+        options: ['토마토', '고구마', '포도', '옥수수'],
+        optionImages: ['🍅', '🍠', '🍇', '🌽'],
+        answer: 1,
+        hint: '겨울에 따끈하게 구워 먹으면 맛있어요.',
+        explanation: '고구마는 땅속에서 뿌리가 굵어진 것이에요. 토마토, 포도, 옥수수는 땅 위에서 열려요.',
+      },
+      {
+        id: 'PS-335', profile: 'preschool', category: 'science', difficulty: 'easy',
+        question: '눈에 보이지 않지만 풍선을 빵빵하게 부풀리고, 숨 쉴 때 꼭 필요한 것은 무엇일까요?',
+        options: ['모래', '우유', '공기', '꿀'],
+        optionImages: ['🏖️', '🥛', '💨', '🍯'],
+        answer: 2,
+        hint: '우리 주위 어디에나 있어요.',
+        explanation: '공기는 눈에 보이지 않지만 우리 둘레에 가득 있어요. 사람과 동물은 공기를 마시며 살아요.',
+      },
+      {
+        id: 'PS-336', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '자석의 같은 극끼리 가까이 대면 어떻게 될까요?',
+        options: ['서로 밀어내요', '꼭 달라붙어요', '녹아 버려요', '빛이 나요'],
+        optionImages: ['↔️', '🤝', '💧', '✨'],
+        answer: 0,
+        hint: '손으로 밀어도 자꾸 옆으로 도망가요.',
+        explanation: '자석에는 엔극과 에스극이 있어요. 같은 극끼리는 서로 밀어내고, 다른 극끼리는 달라붙어요.',
+      },
+      {
+        id: 'PS-337', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '태양 둘레를 도는 행성 가운데, 커다랗고 둥근 고리를 두르고 있는 것은 무엇일까요?',
+        options: ['지구', '화성', '태양', '토성'],
+        optionImages: ['🌏', '🔴', '☀️', '🪐'],
+        answer: 3,
+        hint: '고리는 수많은 얼음과 돌 조각으로 되어 있어요.',
+        explanation: '토성은 아름답고 큰 고리로 유명한 행성이에요. 태양은 행성이 아니라 스스로 빛을 내는 별이에요.',
+      },
+      {
+        id: 'PS-338', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '사람이 우주선을 타고 가서 직접 걸어 본 곳은 어디일까요?',
+        options: ['태양', '달', '화성', '토성'],
+        optionImages: ['☀️', '🌙', '🔴', '🪐'],
+        answer: 1,
+        hint: '밤하늘에서 가장 크고 밝게 보여요.',
+        explanation: '1969년에 우주 비행사가 처음으로 달에 내려 발자국을 남겼어요. 태양은 너무 뜨거워서 가까이 갈 수 없어요.',
+      },
+      {
+        id: 'PS-339', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '식물에서 땅속으로 뻗어 물을 빨아들이는 부분은 어디일까요?',
+        options: ['꽃', '잎', '뿌리', '열매'],
+        optionImages: ['🌸', '🍃', '🥕', '🍎'],
+        answer: 2,
+        hint: '식물이 바람에 넘어지지 않게 꽉 붙잡아 줘요.',
+        explanation: '뿌리는 흙 속의 물과 양분을 빨아들이고 식물을 튼튼하게 받쳐 줘요. 우리가 먹는 당근도 뿌리예요.',
+      },
+      {
+        id: 'PS-340', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '식물이 햇빛을 받아 스스로 양분을 만드는 초록색 부분은 어디일까요?',
+        options: ['잎', '뿌리', '꽃', '씨앗'],
+        optionImages: ['🍃', '🥕', '🌸', '🌰'],
+        answer: 0,
+        hint: '납작하고, 가을이 되면 색이 바뀌기도 해요.',
+        explanation: '식물은 주로 잎에서 햇빛과 물, 공기로 양분을 만들어요. 그래서 햇빛을 잘 받아야 쑥쑥 자라요.',
+      },
+      {
+        id: 'PS-341', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '고기는 먹지 않고 풀을 먹고 사는 동물은 누구일까요?',
+        options: ['사자', '호랑이', '독수리', '소'],
+        optionImages: ['🦁', '🐯', '🦅', '🐮'],
+        answer: 3,
+        hint: '"음매" 하고 울어요.',
+        explanation: '소는 풀을 먹는 초식 동물이에요. 사자, 호랑이, 독수리는 다른 동물을 잡아먹는 육식 동물이에요.',
+      },
+      {
+        id: 'PS-342', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '알을 낳지 않고, 새끼를 낳아 젖을 먹여 키우는 동물은 누구일까요?',
+        options: ['닭', '개', '거북', '개구리'],
+        optionImages: ['🐔', '🐶', '🐢', '🐸'],
+        answer: 1,
+        hint: '사람도 이 동물처럼 아기를 낳아 젖을 먹여요.',
+        explanation: '개처럼 새끼에게 젖을 먹이는 동물을 포유류라고 해요. 닭, 거북, 개구리는 알을 낳아요.',
+      },
+      {
+        id: 'PS-343', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '개미, 나비, 벌 같은 곤충의 다리는 모두 몇 개일까요?',
+        options: ['4개', '8개', '6개', '10개'],
+        optionImages: ['4', '8', '6', '10'],
+        answer: 2,
+        hint: '양쪽에 세 개씩 있어요.',
+        explanation: '곤충은 다리가 6개이고, 몸이 머리·가슴·배로 나뉘어요. 강아지는 4개, 거미는 8개예요.',
+      },
+      {
+        id: 'PS-344', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '가을에 많이 먹고, 추운 겨울 동안 굴에서 겨울잠을 자는 동물은 누구일까요?',
+        options: ['곰', '말', '닭', '기린'],
+        optionImages: ['🐻', '🐴', '🐔', '🦒'],
+        answer: 0,
+        hint: '몸집이 크고 꿀을 좋아해요.',
+        explanation: '겨울에는 먹이가 적어서 곰은 굴속에서 겨울잠을 자요. 개구리와 뱀도 겨울잠을 자는 동물이에요.',
+      },
+      {
+        id: 'PS-345', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '북 위에 콩을 올려놓고 북을 "둥!" 치면, 왜 콩이 통통 튀어 오를까요?',
+        options: ['콩이 놀라서', '북이 뜨거워서', '바람이 불어서', '북이 떨려서'],
+        optionImages: ['😲', '🔥', '💨', '🥁'],
+        answer: 3,
+        hint: '소리가 날 때 북에 손을 대면 부르르 느껴져요.',
+        explanation: '소리는 물건이 떨릴 때 나요. 북을 치면 북 가죽이 부르르 떨리면서 콩도 함께 튀어 올라요.',
+      },
+      {
+        id: 'PS-346', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '낮과 밤은 왜 생길까요?',
+        options: ['해가 잠을 자서', '지구가 돌아서', '구름이 가려서', '달이 커져서'],
+        optionImages: ['😴', '🌏', '☁️', '🌙'],
+        answer: 1,
+        hint: '팽이처럼 빙글빙글 하루에 한 바퀴예요.',
+        explanation: '지구는 하루에 한 바퀴씩 스스로 돌아요. 해가 비치는 쪽은 낮이 되고, 반대쪽은 밤이 돼요.',
+      },
+      {
+        id: 'PS-347', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '젖은 빨래가 마르면 빨래에 있던 물은 어디로 갔을까요?',
+        options: ['옷 속에 꼭꼭 숨어요', '얼음으로 바뀌어요', '공기 속으로 날아가요', '햇님이 마셔 버려요'],
+        optionImages: ['👕', '🧊', '💨', '☀️'],
+        answer: 2,
+        hint: '아주 작아져서 눈에 보이지 않게 돼요.',
+        explanation: '물은 아주 작은 수증기가 되어 공기 속으로 날아가요. 해가 쨍쨍하고 바람이 불면 더 빨리 말라요.',
+      },
+      {
+        id: 'PS-348', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '씨앗이 겉에 콕콕 박혀 있는 것처럼 보이는 과일은 무엇일까요?',
+        options: ['딸기', '사과', '수박', '복숭아'],
+        optionImages: ['🍓', '🍎', '🍉', '🍑'],
+        answer: 0,
+        hint: '빨갛고, 봄에 많이 먹어요.',
+        explanation: '딸기는 겉에 깨알 같은 씨가 콕콕 박혀 있어요. 사과, 수박, 복숭아는 씨가 속에 들어 있어요.',
+      },
+      {
+        id: 'PS-349', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '아주 먼 옛날에 살던 동물의 뼈나 발자국이 돌처럼 굳어 남은 것은 무엇일까요?',
+        options: ['보석', '얼음', '조각상', '화석'],
+        optionImages: ['💎', '🧊', '🗿', '🦴'],
+        answer: 3,
+        hint: '이것 덕분에 공룡이 살았다는 것을 알게 되었어요.',
+        explanation: '화석은 옛날 생물의 뼈나 발자국이 땅속에서 오랜 시간 굳은 것이에요. 과학자들은 화석을 보고 공룡의 모습을 알아내요.',
+      },
+      {
+        id: 'PS-350', profile: 'preschool', category: 'science', difficulty: 'medium',
+        question: '나무를 자르면 보이는 동그란 줄무늬를 세면 무엇을 알 수 있을까요?',
+        options: ['나무의 이름', '나무의 나이', '나무의 맛', '나무의 냄새'],
+        optionImages: ['🏷️', '🎂', '👅', '👃'],
+        answer: 1,
+        hint: '보통 일 년에 하나씩 늘어나요.',
+        explanation: '이 줄무늬를 나이테라고 해요. 보통 일 년에 한 줄씩 생겨서, 줄을 세면 나무가 몇 살인지 알 수 있어요.',
+      },
+
+      /* ──── 미취학아동: 지리 확대 (PS-351~370) 20문제 ──── */
+      {
+        id: 'PS-351', profile: 'preschool', category: 'geo', difficulty: 'easy',
+        question: '기와지붕과 따뜻한 온돌방이 있는 우리나라의 전통 집은 무엇일까요?',
+        options: ['이글루', '천막집', '한옥', '아파트'],
+        optionImages: ['🧊', '⛺', '🏡', '🏢'],
+        answer: 2,
+        hint: '방바닥 아래로 따뜻한 기운이 지나가요.',
+        explanation: '한옥은 나무와 흙, 기와로 지은 우리나라 전통 집이에요. 온돌 덕분에 겨울에도 방바닥이 따뜻해요.',
+      },
+      {
+        id: 'PS-352', profile: 'preschool', category: 'geo', difficulty: 'easy',
+        question: '추운 북쪽 지방에서 눈덩이를 벽돌처럼 쌓아 만든 둥근 집은 무엇일까요?',
+        options: ['이글루', '한옥', '천막집', '통나무집'],
+        optionImages: ['🧊', '🏡', '⛺', '🪵'],
+        answer: 0,
+        hint: '안에 들어가면 찬바람을 막아 줘서 바깥보다 따뜻해요.',
+        explanation: '이글루는 추운 곳에 사는 이누이트 사람들이 사냥을 갈 때 눈으로 지은 집이에요.',
+      },
+      {
+        id: 'PS-353', profile: 'preschool', category: 'geo', difficulty: 'easy',
+        question: '바닷가에서 배가 들어오고 나가며 쉬는 곳은 어디일까요?',
+        options: ['공항', '기차역', '주차장', '항구'],
+        optionImages: ['🛫', '🚉', '🅿️', '⚓'],
+        answer: 3,
+        hint: '사람과 짐, 갓 잡은 물고기를 내려요.',
+        explanation: '항구는 배가 안전하게 머무는 곳이에요. 비행기는 공항, 기차는 기차역에서 타요.',
+      },
+      {
+        id: 'PS-354', profile: 'preschool', category: 'geo', difficulty: 'easy',
+        question: '높은 절벽에서 물이 "콸콸" 쏟아져 내리는 곳은 어디일까요?',
+        options: ['호수', '폭포', '사막', '동굴'],
+        optionImages: ['🏞️', '💦', '🏜️', '🕳️'],
+        answer: 1,
+        hint: '아래에 서 있으면 물방울이 튀어 시원해요.',
+        explanation: '폭포는 강물이 높은 곳에서 아래로 떨어지는 곳이에요. 제주도에는 천지연 폭포가 있어요.',
+      },
+      {
+        id: 'PS-355', profile: 'preschool', category: 'geo', difficulty: 'easy',
+        question: '깜깜한 밤에 바닷가에서 불빛을 비춰 배에게 길을 알려 주는 곳은 어디일까요?',
+        options: ['병원', '학교', '등대', '시장'],
+        optionImages: ['🏥', '🏫', '💡', '🏪'],
+        answer: 2,
+        hint: '키가 크고 꼭대기에서 불빛이 빙글빙글 돌아요.',
+        explanation: '등대는 배가 바위에 부딪히지 않고 항구를 잘 찾도록 밝은 빛을 비춰 줘요.',
+      },
+      {
+        id: 'PS-356', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '지도에서 보통 위쪽은 어느 방향일까요?',
+        options: ['북쪽', '남쪽', '동쪽', '서쪽'],
+        optionImages: ['⬆️', '⬇️', '➡️', '⬅️'],
+        answer: 0,
+        hint: '남극의 반대편에 있는 추운 곳을 떠올려 보세요.',
+        explanation: '지도는 보통 위쪽이 북쪽이에요. 아래쪽은 남쪽, 오른쪽은 동쪽, 왼쪽은 서쪽이에요.',
+      },
+      {
+        id: 'PS-357', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '저녁이 되면 해는 어느 쪽으로 질까요?',
+        options: ['동쪽', '북쪽', '남쪽', '서쪽'],
+        optionImages: ['➡️', '⬆️', '⬇️', '⬅️'],
+        answer: 3,
+        hint: '아침에 해가 뜨는 곳의 반대쪽이에요.',
+        explanation: '해는 동쪽에서 떠서 서쪽으로 져요. 해가 질 때 하늘이 붉게 물드는 것을 노을이라고 해요.',
+      },
+      {
+        id: 'PS-358', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '빨간 바늘이 늘 북쪽을 가리켜서, 길을 찾을 때 쓰는 물건은 무엇일까요?',
+        options: ['시계', '나침반', '저울', '온도계'],
+        optionImages: ['⏰', '🧭', '⚖️', '🌡️'],
+        answer: 1,
+        hint: '바늘이 자석으로 되어 있어요.',
+        explanation: '나침반의 바늘은 자석이라서 북쪽과 남쪽을 가리켜요. 옛날부터 뱃사람들이 바다에서 길을 찾을 때 썼어요.',
+      },
+      {
+        id: 'PS-359', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '아침 해가 떠오르고, 독도가 있는 우리나라의 바다는 어디일까요?',
+        options: ['서해', '남해', '동해', '태평양'],
+        optionImages: ['🌇', '🏝️', '🌅', '🌊'],
+        answer: 2,
+        hint: '물이 깊고 맑으며, 강릉과 속초에서 볼 수 있어요.',
+        explanation: '동해는 우리나라의 동쪽에 있는 바다예요. 서해에는 넓은 갯벌이, 남해에는 섬이 많아요.',
+      },
+      {
+        id: 'PS-360', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '해운대 바닷가와 자갈치 시장이 있는 도시는 어디일까요?',
+        options: ['부산', '서울', '대전', '춘천'],
+        optionImages: ['🌉', '🏯', '🚄', '🍗'],
+        answer: 0,
+        hint: '우리나라에서 두 번째로 큰 도시이고, 큰 항구가 있어요.',
+        explanation: '부산은 바다와 맞닿은 큰 항구 도시예요. 여름이면 많은 사람이 해운대로 물놀이를 가요.',
+      },
+      {
+        id: 'PS-361', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '바닷물이 빠지면 드러나는 질퍽질퍽하고 넓은 진흙 땅은 무엇일까요?',
+        options: ['사막', '빙하', '폭포', '갯벌'],
+        optionImages: ['🏜️', '🧊', '💦', '🦀'],
+        answer: 3,
+        hint: '조개와 게, 낙지가 살고 있어요.',
+        explanation: '갯벌은 바닷물이 빠졌을 때 나타나는 넓은 진흙 땅이에요. 우리나라 서해의 갯벌은 세계에서도 유명해요.',
+      },
+      {
+        id: 'PS-362', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '후지산이 있고, 초밥으로 유명한 이웃 나라는 어디일까요?',
+        options: ['프랑스', '일본', '이집트', '호주'],
+        optionImages: ['🥐', '🗾', '🐫', '🏄'],
+        answer: 1,
+        hint: '여러 섬으로 이루어진 나라예요.',
+        explanation: '일본은 우리나라와 가까운 섬나라예요. 가장 높은 산은 후지산이에요.',
+      },
+      {
+        id: 'PS-363', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '피자와 스파게티의 고향이고, 옆으로 기울어진 탑이 있는 나라는 어디일까요?',
+        options: ['중국', '이집트', '이탈리아', '호주'],
+        optionImages: ['🥟', '🐫', '🛵', '🏄'],
+        answer: 2,
+        hint: '나라의 모양이 긴 장화처럼 생겼어요.',
+        explanation: '이탈리아에는 옆으로 기울어진 피사의 사탑이 있어요. 피자와 스파게티도 이탈리아 음식이에요.',
+      },
+      {
+        id: 'PS-364', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '튤립 꽃밭과 커다란 풍차로 유명한 나라는 어디일까요?',
+        options: ['네덜란드', '이집트', '중국', '호주'],
+        optionImages: ['🚲', '🐫', '🥟', '🏄'],
+        answer: 0,
+        hint: '땅이 낮고 평평해서 자전거를 많이 타요.',
+        explanation: '네덜란드는 땅이 바다보다 낮은 곳이 많아 옛날에 풍차로 물을 퍼냈어요. 봄에는 튤립이 활짝 펴요.',
+      },
+      {
+        id: 'PS-365', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '세계에서 가장 넓은 열대 우림으로, 앵무새와 나무늘보가 사는 곳은 어디일까요?',
+        options: ['남극', '사하라', '제주도', '아마존'],
+        optionImages: ['🧊', '🏜️', '🌴', '🌿'],
+        answer: 3,
+        hint: '남아메리카에 있고, 비가 많이 와서 나무가 빽빽해요.',
+        explanation: '아마존은 세계에서 가장 넓은 열대 우림이에요. 수많은 동물과 식물이 함께 살아요.',
+      },
+      {
+        id: 'PS-366', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '넓은 초원에서 말을 타고, "게르"라는 둥근 천막집을 짓고 사는 나라는 어디일까요?',
+        options: ['프랑스', '몽골', '이탈리아', '호주'],
+        optionImages: ['🥐', '🐎', '🛵', '🏄'],
+        answer: 1,
+        hint: '양과 말을 키우며 옮겨 다니는 사람들이 있어요.',
+        explanation: '몽골 사람들은 가축에게 풀을 먹이려고 옮겨 다니며 살기도 해요. 게르는 쉽게 접고 펼 수 있는 집이에요.',
+      },
+      {
+        id: 'PS-367', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '세계에서 가장 높은 산은 무엇일까요?',
+        options: ['한라산', '남산', '에베레스트산', '백두산'],
+        optionImages: ['🌴', '🗼', '🏔️', '🌋'],
+        answer: 2,
+        hint: '꼭대기에는 언제나 눈이 덮여 있어요.',
+        explanation: '에베레스트산은 네팔과 중국 사이에 있는 세계에서 가장 높은 산이에요. 높이가 8,800미터를 넘어요.',
+      },
+      {
+        id: 'PS-368', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '한반도에서 가장 높고, 꼭대기에 "천지"라는 호수가 있는 산은 무엇일까요?',
+        options: ['백두산', '한라산', '남산', '설악산'],
+        optionImages: ['🌋', '🌴', '🗼', '🐻'],
+        answer: 0,
+        hint: '애국가의 첫 부분에 나와요.',
+        explanation: '백두산은 한반도에서 가장 높은 산이에요. 화산이 터진 자리에 물이 고여 천지가 되었어요.',
+      },
+      {
+        id: 'PS-369', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '빨간 이층 버스가 다니고, "빅 벤"이라는 큰 시계탑이 있는 나라는 어디일까요?',
+        options: ['이집트', '중국', '일본', '영국'],
+        optionImages: ['🐫', '🥟', '🗾', '💂'],
+        answer: 3,
+        hint: '수도는 런던이에요. 피터팬의 웬디도 이곳에 살았어요.',
+        explanation: '영국의 런던에는 큰 시계탑 빅 벤과 빨간 이층 버스가 있어요.',
+      },
+      {
+        id: 'PS-370', profile: 'preschool', category: 'geo', difficulty: 'medium',
+        question: '넓은 초원에 사자, 기린, 코끼리가 살고 있는 더운 대륙은 어디일까요?',
+        options: ['남극', '아프리카', '북극', '유럽'],
+        optionImages: ['🧊', '🥁', '❄️', '🏰'],
+        answer: 1,
+        hint: '이집트도 이 대륙에 있어요.',
+        explanation: '아프리카에는 "사바나"라는 넓은 초원이 있어서 사자와 기린, 코끼리가 살아요.',
+      },
+
+      /* ──── 미취학아동: 일반상식 확대 (PS-371~390) 20문제 ──── */
+      {
+        id: 'PS-371', profile: 'preschool', category: 'general', difficulty: 'easy',
+        question: '동전을 넣어 차곡차곡 모으는 통은 무엇일까요?',
+        options: ['필통', '물통', '저금통', '쓰레기통'],
+        optionImages: ['✏️', '🚰', '🐷', '🗑️'],
+        answer: 2,
+        hint: '돼지 모양이 많아요.',
+        explanation: '저금통에 돈을 모아 두면 나중에 꼭 필요한 것을 살 수 있어요.',
+      },
+      {
+        id: 'PS-372', profile: 'preschool', category: 'general', difficulty: 'easy',
+        question: '네모난 색종이로 학이나 비행기를 만드는 놀이는 무엇일까요?',
+        options: ['종이접기', '숨바꼭질', '줄넘기', '공놀이'],
+        optionImages: ['📄', '🙈', '🤸', '⚽'],
+        answer: 0,
+        hint: '반듯하게 맞춰 손톱으로 꾹꾹 눌러요.',
+        explanation: '종이접기는 종이를 이리저리 접어 여러 가지 모양을 만드는 놀이예요.',
+      },
+      {
+        id: 'PS-373', profile: 'preschool', category: 'general', difficulty: 'easy',
+        question: '우체통에 넣기 전에 편지 봉투에 붙이는 작은 종이는 무엇일까요?',
+        options: ['단추', '반창고', '영수증', '우표'],
+        optionImages: ['🔘', '🩹', '🧾', '✉️'],
+        answer: 3,
+        hint: '편지를 보내는 값을 냈다는 표시예요.',
+        explanation: '우표를 붙이면 집배원 아저씨와 아주머니가 편지를 배달해 줘요.',
+      },
+      {
+        id: 'PS-374', profile: 'preschool', category: 'general', difficulty: 'easy',
+        question: '여러 화가가 그린 그림을 벽에 걸어 놓고 구경하는 곳은 어디일까요?',
+        options: ['수영장', '미술관', '병원', '시장'],
+        optionImages: ['🏊', '🖼️', '🏥', '🏪'],
+        answer: 1,
+        hint: '작품은 눈으로만 보고 손으로 만지지 않아요.',
+        explanation: '미술관에서는 그림과 조각 작품을 볼 수 있어요. 뛰지 않고 조용히 구경해요.',
+      },
+      {
+        id: 'PS-375', profile: 'preschool', category: 'general', difficulty: 'easy',
+        question: '다 쓴 종이, 병, 플라스틱을 종류대로 나누어 버리는 것을 무엇이라고 할까요?',
+        options: ['장보기', '설거지', '분리배출', '이사'],
+        optionImages: ['🛍️', '🍽️', '♻️', '📦'],
+        answer: 2,
+        hint: '다시 쓸 수 있게 만들어 지구를 지켜요.',
+        explanation: '분리배출을 하면 쓰레기가 새 물건으로 다시 태어날 수 있어요.',
+      },
+      {
+        id: 'PS-376', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '어버이날에 감사하는 마음으로 부모님께 달아 드리는 꽃은 무엇일까요?',
+        options: ['카네이션', '해바라기', '튤립', '벚꽃'],
+        optionImages: ['🌺', '🌻', '🌷', '🌸'],
+        answer: 0,
+        hint: '꽃잎 끝이 톱니처럼 오글오글해요.',
+        explanation: '5월 8일 어버이날에는 부모님께 카네이션을 드리며 고마운 마음을 전해요.',
+      },
+      {
+        id: 'PS-377', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '사과가 2개 있는데 3개를 더 받았어요. 사과는 모두 몇 개일까요?',
+        options: ['4개', '6개', '3개', '5개'],
+        optionImages: ['4', '6', '3', '5'],
+        answer: 3,
+        hint: '한 손의 손가락을 모두 펴 보세요.',
+        explanation: '2개에 3개를 더하면 모두 5개예요. 손가락으로 하나씩 세어 보면 쉬워요.',
+      },
+      {
+        id: 'PS-378', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '풍선 5개 중에서 2개가 날아갔어요. 남은 풍선은 몇 개일까요?',
+        options: ['2개', '3개', '4개', '5개'],
+        optionImages: ['2', '3', '4', '5'],
+        answer: 1,
+        hint: '손가락 다섯 개를 펴고 두 개를 접어 보세요.',
+        explanation: '5개에서 2개를 빼면 3개가 남아요.',
+      },
+      {
+        id: 'PS-379', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '빨간색과 노란색 물감을 섞으면 무슨 색이 될까요?',
+        options: ['초록색', '보라색', '주황색', '하얀색'],
+        optionImages: ['#43a047', '#8e24aa', '#fb8c00', '#ffffff'],
+        answer: 2,
+        hint: '귤이나 당근과 같은 색이에요.',
+        explanation: '빨간색과 노란색을 섞으면 주황색이 돼요. 노란색과 파란색을 섞으면 초록색이 되고요.',
+      },
+      {
+        id: 'PS-380', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '빨간색 물감에 하얀색 물감을 섞으면 무슨 색이 될까요?',
+        options: ['분홍색', '초록색', '검은색', '파란색'],
+        optionImages: ['#f48fb1', '#43a047', '#212121', '#1e88e5'],
+        answer: 0,
+        hint: '벚꽃이나 복숭아와 같은 색이에요.',
+        explanation: '하얀색을 섞으면 색이 연해져요. 그래서 빨간색은 분홍색이 되고, 파란색은 하늘색이 돼요.',
+      },
+      {
+        id: 'PS-381', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '빨강, 파랑, 빨강, 파랑, 빨강! 그다음에 올 색은 무엇일까요?',
+        options: ['빨간색', '노란색', '초록색', '파란색'],
+        optionImages: ['#e53935', '#fdd835', '#43a047', '#1e88e5'],
+        answer: 3,
+        hint: '두 가지 색이 번갈아 나오고 있어요.',
+        explanation: '빨강과 파랑이 차례로 되풀이되니까 빨강 다음은 파랑이에요. 이렇게 되풀이되는 차례를 규칙이라고 해요.',
+      },
+      {
+        id: 'PS-382', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '설날에 나무 막대 네 개를 던져서 말을 움직이는 놀이는 무엇일까요?',
+        options: ['연날리기', '윷놀이', '팽이치기', '줄다리기'],
+        optionImages: ['🪁', '🎲', '🌀', '💪'],
+        answer: 1,
+        hint: '도, 개, 걸, 모를 외쳐요.',
+        explanation: '윷놀이는 윷가락 네 개를 던져 나온 모양에 따라 말을 옮기는 우리나라 전통 놀이예요.',
+      },
+      {
+        id: 'PS-383', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '세종대왕이 우리 글자를 만든 것을 기념하는 날은 언제일까요?',
+        options: ['어린이날', '식목일', '한글날', '크리스마스'],
+        optionImages: ['🎈', '🌳', '📝', '🎄'],
+        answer: 2,
+        hint: '10월 9일이고, 가나다라를 떠올려 보세요.',
+        explanation: '10월 9일 한글날은 우리 글자가 만들어진 것을 기뻐하고 기념하는 날이에요.',
+      },
+      {
+        id: 'PS-384', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '4월 5일, 산과 들에 나무를 심는 날은 언제일까요?',
+        options: ['식목일', '한글날', '어린이날', '크리스마스'],
+        optionImages: ['🌳', '📝', '🎈', '🎄'],
+        answer: 0,
+        hint: '봄에 있고, 숲을 푸르게 가꾸는 날이에요.',
+        explanation: '식목일은 나무를 심고 아끼는 날이에요. 나무는 공기를 맑게 해 주고 동물의 집이 되어 줘요.',
+      },
+      {
+        id: 'PS-385', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '거북선을 이끌고 바다에서 나라를 지킨 장군은 누구일까요?',
+        options: ['세종대왕', '신사임당', '장영실', '이순신 장군'],
+        optionImages: ['👑', '🎨', '⏱️', '🛡️'],
+        answer: 3,
+        hint: '백 원짜리 동전에 얼굴이 있어요.',
+        explanation: '이순신 장군은 거북선과 뛰어난 작전으로 바다에서 적을 물리쳤어요. 세종대왕은 한글을 만든 임금님이에요.',
+      },
+      {
+        id: 'PS-386', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '피아노 건반은 무슨 색으로 되어 있을까요?',
+        options: ['빨간색과 파란색', '하얀색과 검은색', '노란색과 초록색', '주황색과 보라색'],
+        optionImages: ['🔴🔵', '⚪⚫', '🟡🟢', '🟠🟣'],
+        answer: 1,
+        hint: '판다의 색을 떠올려 보세요.',
+        explanation: '피아노에는 하얀 건반과 검은 건반이 있어요. 모두 88개나 있고, 누르면 저마다 다른 소리가 나요.',
+      },
+      {
+        id: 'PS-387', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '시계에서 짧은 바늘은 무엇을 알려 줄까요?',
+        options: ['몇 월인지', '몇 살인지', '몇 시인지', '몇 도인지'],
+        optionImages: ['📅', '🎂', '🕐', '🌡️'],
+        answer: 2,
+        hint: '긴 바늘은 몇 분인지 알려 줘요.',
+        explanation: '짧은 바늘은 "시", 긴 바늘은 "분"을 가리켜요. 짧은 바늘이 3, 긴 바늘이 12에 있으면 세 시예요.',
+      },
+      {
+        id: 'PS-388', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '축구 경기를 할 때 한 팀은 몇 명일까요?',
+        options: ['11명', '5명', '9명', '7명'],
+        optionImages: ['11', '5', '9', '7'],
+        answer: 0,
+        hint: '열 명보다 한 명 더 많아요.',
+        explanation: '축구는 한 팀에 11명이 뛰어요. 그중 골키퍼만 손으로 공을 잡을 수 있어요.',
+      },
+      {
+        id: 'PS-389', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '올림픽에서 1등을 한 선수가 목에 거는 메달은 무엇일까요?',
+        options: ['은메달', '동메달', '종이 왕관', '금메달'],
+        optionImages: ['🥈', '🥉', '👑', '🥇'],
+        answer: 3,
+        hint: '노랗게 반짝여요.',
+        explanation: '1등은 금메달, 2등은 은메달, 3등은 동메달을 받아요. 끝까지 노력한 선수는 모두 멋져요.',
+      },
+      {
+        id: 'PS-390', profile: 'preschool', category: 'general', difficulty: 'medium',
+        question: '속담 "원숭이도 이것에서 떨어진다"에 나오는 이것은 무엇일까요?',
+        options: ['의자', '나무', '사다리', '지붕'],
+        optionImages: ['🪑', '🌳', '🪜', '🏠'],
+        answer: 1,
+        hint: '원숭이가 가장 잘 타는 것이에요.',
+        explanation: '아무리 잘하는 사람도 가끔 실수할 수 있다는 뜻이에요. 그러니 실수해도 괜찮아요.',
+      },
+
+      /* ──── 미취학아동: 이웃집 토토로 확대 (PS-041~050, PS-391~400) 20문제 ──── */
+      {
+        id: 'PS-041', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '중간 크기 토토로는 무슨 색인가요?',
+        options: ['노란색', '빨간색', '파란색', '보라색'],
+        optionImages: ['#fdd835', '#e53935', '#1e88e5', '#8e24aa'],
+        answer: 2,
+        hint: '맑은 날 하늘이나 바다 같은 색이에요.',
+        explanation: '중간 크기 토토로는 파란색이에요. 가장 작은 토토로는 하얀색, 큰 토토로는 회색이에요.',
+      },
+      {
+        id: 'PS-042', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '토토로가 사는 아주 커다란 나무의 이름은 무엇인가요?',
+        options: ['녹나무', '소나무', '사과나무', '대나무'],
+        optionImages: ['🌳', '🌲', '🍎', '🎋'],
+        answer: 0,
+        hint: '솔방울이 열리는 나무도, 과일이 열리는 나무도, 속이 텅 빈 줄기를 가진 나무도 아니에요.',
+        explanation: '토토로는 아주 큰 녹나무 아래에 살아요. 소나무에는 솔방울, 사과나무에는 사과가 열리고, 대나무는 줄기 속이 비어 있어요.',
+      },
+      {
+        id: 'PS-043', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '비 오는 버스 정류장에 나타난 토토로는 머리 위에 무엇을 얹고 있었나요?',
+        options: ['왕관', '나뭇잎', '냄비', '꽃병'],
+        optionImages: ['👑', '🍃', '🍲', '🏺'],
+        answer: 1,
+        hint: '나무에 달려 있는 넓적하고 초록색인 것이에요.',
+        explanation: '토토로는 비를 피하려고 머리 위에 나뭇잎을 얹고 있었어요. 그래서 사츠키가 우산을 빌려줬어요.',
+      },
+      {
+        id: 'PS-044', profile: 'preschool', category: 'totoro', difficulty: 'easy',
+        question: '비 오는 날 사츠키에게 자기 우산을 빌려준 이웃집 남자아이의 이름은 무엇인가요?',
+        options: ['사츠키', '메이', '토토로', '칸타'],
+        optionImages: ['👧', '🧒', '🐾', '👦'],
+        answer: 3,
+        hint: '할머니와 함께 사는 수줍음 많은 남자아이예요.',
+        explanation: '이웃집 남자아이의 이름은 칸타예요. 칸타는 비에 젖은 사츠키와 메이에게 자기 우산을 건네주고 뛰어갔어요.',
+      },
+      {
+        id: 'PS-045', profile: 'preschool', category: 'totoro', difficulty: 'easy',
+        question: '사츠키와 메이 가족이 이사 간 곳은 어떤 곳인가요?',
+        options: ['바닷속 도시', '숲과 논밭이 있는 시골 마을', '우주 정거장', '모래뿐인 사막'],
+        optionImages: ['🌊🏙️', '🌾🏡', '🚀', '🏜️'],
+        answer: 1,
+        hint: '나무와 개구리, 시냇물이 가득한 곳이에요.',
+        explanation: '사츠키네 가족은 숲과 논밭이 있는 시골 마을로 이사했어요. 그곳에서 숲의 친구 토토로를 만났어요.',
+      },
+      {
+        id: 'PS-046', profile: 'preschool', category: 'totoro', difficulty: 'easy',
+        question: '아빠가 사츠키와 메이를 태우고 엄마를 만나러 갈 때 탄 것은 무엇인가요?',
+        options: ['오토바이', '말', '스케이트보드', '자전거'],
+        optionImages: ['🏍️', '🐴', '🛹', '🚲'],
+        answer: 3,
+        hint: '두 바퀴를 발로 굴려서 가는 탈것이에요.',
+        explanation: '아빠는 자전거에 사츠키와 메이를 태우고 엄마가 계신 병원에 갔어요. 오토바이나 말은 타지 않았어요.',
+      },
+      {
+        id: 'PS-047', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '깜깜한 밤에 고양이버스는 무엇으로 앞을 환하게 비추나요?',
+        options: ['꼬리에 단 촛불', '반짝이는 두 눈', '등에 멘 손전등', '입에 문 반딧불이'],
+        optionImages: ['🕯️', '👀', '🔦', '🪲'],
+        answer: 1,
+        hint: '고양이 얼굴에서 밤에 반짝 빛나는 곳이에요.',
+        explanation: '고양이버스는 두 눈을 자동차 불빛처럼 반짝여서 밤길을 비춰요. 촛불이나 손전등은 쓰지 않아요.',
+      },
+      {
+        id: 'PS-048', profile: 'preschool', category: 'totoro', difficulty: 'easy',
+        question: '메이를 찾은 뒤 고양이버스는 두 자매를 어디로 데려다주었나요?',
+        options: ['바닷가', '동물원', '엄마가 계신 병원', '놀이공원'],
+        optionImages: ['🏖️', '🦁', '🏥', '🎡'],
+        answer: 2,
+        hint: '메이가 옥수수를 가지고 가려던 곳이에요.',
+        explanation: '고양이버스는 사츠키와 메이를 엄마가 계신 병원에 데려다줬어요. 두 자매는 창밖에서 엄마를 보고 안심했어요.',
+      },
+      {
+        id: 'PS-049', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '토토로와 사츠키, 메이가 큰 나무 꼭대기에 앉아 함께 분 악기는 무엇인가요?',
+        options: ['오카리나', '피아노', '큰북', '바이올린'],
+        optionImages: ['🎶', '🎹', '🥁', '🎻'],
+        answer: 0,
+        hint: '입으로 불어서 소리를 내는 작고 동그란 악기예요.',
+        explanation: '토토로와 친구들은 나무 꼭대기에서 오카리나를 불었어요. 피아노와 바이올린은 줄을 울리고, 큰북은 두드려서 소리를 내요.',
+      },
+      {
+        id: 'PS-050', profile: 'preschool', category: 'totoro', difficulty: 'easy',
+        question: '사츠키가 아침에 아빠와 메이, 그리고 자기 것까지 만든 것은 무엇인가요?',
+        options: ['도시락', '눈사람', '종이비행기', '모래성'],
+        optionImages: ['🍱', '⛄', '🛩️', '🏰'],
+        answer: 0,
+        hint: '학교나 일터에 가져가서 점심에 먹는 음식이에요.',
+        explanation: '사츠키는 아침마다 가족을 위해 도시락을 쌌어요. 눈사람, 종이비행기, 모래성은 먹을 수 없어요.',
+      },
+      {
+        id: 'PS-391', profile: 'preschool', category: 'totoro', difficulty: 'easy',
+        question: '길을 잃은 메이를 찾으러 갈 때 사츠키가 탄 것은 무엇인가요?',
+        options: ['자전거', '기차', '고양이버스', '비행기'],
+        optionImages: ['🚲', '🚂', '🐱🚌', '✈️'],
+        answer: 2,
+        hint: '토토로가 불러 준 신기한 탈것이에요.',
+        explanation: '토토로가 고양이버스를 불러 줬어요. 고양이버스는 사츠키를 태우고 바람처럼 달려 메이에게 데려다줬어요.',
+      },
+      {
+        id: 'PS-392', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '메이는 무엇을 따라가다가 숲속의 큰 토토로를 만났나요?',
+        options: ['노란 나비', '하얀 강아지', '빨간 풍선', '작은 토토로들'],
+        optionImages: ['🦋', '🐶', '🎈', '🐾'],
+        answer: 3,
+        hint: '큰 토토로와 닮았지만 훨씬 작은 친구들이에요.',
+        explanation: '메이는 마당에서 작은 토토로들을 보고 따라갔어요. 그러다 커다란 나무 속으로 들어가 큰 토토로를 만났어요.',
+      },
+      {
+        id: 'PS-393', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '사츠키와 메이의 아빠는 어떤 일을 하시나요?',
+        options: ['대학교 선생님', '빵집 주인', '소방관', '버스 기사'],
+        optionImages: ['👨‍🏫', '🍞', '👨‍🚒', '🚌'],
+        answer: 0,
+        hint: '책을 많이 읽고 학생들을 가르쳐요.',
+        explanation: '아빠는 대학교에서 학생들을 가르치는 교수님이에요. 메이가 토토로를 만났다고 하자 그 말을 믿어 주셨어요.',
+      },
+      {
+        id: 'PS-394', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '메이는 토토로의 이름을 어떻게 알게 되었나요?',
+        options: ['이름표를 읽어서', '토토로가 소리 내서', '언니가 알려 줘서', '편지를 받아서'],
+        optionImages: ['🏷️', '📢', '👧', '✉️'],
+        answer: 1,
+        hint: '"너는 누구야?" 하고 묻자 커다랗게 대답했어요.',
+        explanation: '메이가 이름을 묻자 토토로가 큰 소리로 우렁차게 대답했어요. 메이에게는 그 소리가 "토토로"로 들렸어요.',
+      },
+      {
+        id: 'PS-395', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '버스 정류장에서 아빠를 기다리다 졸린 메이는 어떻게 했나요?',
+        options: ['집으로 뛰어갔어요', '토토로를 깨웠어요', '노래를 불렀어요', '언니 등에 업혀 잤어요'],
+        optionImages: ['🏠', '🐾', '🎵', '👧'],
+        answer: 3,
+        hint: '사츠키가 우산을 들고 메이를 돌봐 주었어요.',
+        explanation: '메이는 사츠키의 등에 업혀 잠들었어요. 바로 그때 사츠키 옆에 토토로가 나타났어요.',
+      },
+      {
+        id: 'PS-396', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '사츠키와 메이가 토토로들과 함께 춤을 추자, 마당의 씨앗은 어떻게 되었나요?',
+        options: ['새가 물어 갔어요', '꽁꽁 얼었어요', '아주 큰 나무가 됐어요', '물에 떠내려갔어요'],
+        optionImages: ['🐦', '🧊', '🌳', '🌊'],
+        answer: 2,
+        hint: '쑥쑥 자라서 하늘까지 닿을 것 같았어요.',
+        explanation: '씨앗에서 싹이 나더니 쑥쑥 자라 커다란 나무가 되었어요. 아침에는 큰 나무가 사라지고 작은 새싹이 돋아 있었어요.',
+      },
+      {
+        id: 'PS-397', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '엄마가 집에 오기로 한 날 오시지 못한 까닭은 무엇인가요?',
+        options: ['길을 잃어서', '버스를 놓쳐서', '늦잠을 자서', '감기에 걸려서'],
+        optionImages: ['🗺️', '🚌', '😴', '🤧'],
+        answer: 3,
+        hint: '콜록콜록 기침이 나서 병원에 더 계셔야 했어요.',
+        explanation: '엄마는 가벼운 감기에 걸려 병원에 조금 더 계셨어요. 다행히 건강은 점점 좋아지고 있었어요.',
+      },
+      {
+        id: 'PS-398', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '사츠키와 메이는 엄마에게 줄 옥수수를 어디에 두고 왔나요?',
+        options: ['병실 창가', '버스 안', '숲속 나무', '우체통'],
+        optionImages: ['🪟', '🚌', '🌳', '📮'],
+        answer: 0,
+        hint: '엄마와 아빠가 이야기를 나누다가 발견했어요.',
+        explanation: '두 자매는 엄마가 계신 병실 창가에 옥수수를 살짝 두고 갔어요. 엄마와 아빠가 그것을 보고 웃음을 지었어요.',
+      },
+      {
+        id: 'PS-399', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '토토로는 숲속에서 만난 메이를 어디에서 재워 주었나요?',
+        options: ['차가운 바위', '폭신한 배 위', '높은 지붕', '작은 배'],
+        optionImages: ['🪨', '💤', '🏠', '⛵'],
+        answer: 1,
+        hint: '숨을 쉴 때마다 오르락내리락했어요.',
+        explanation: '메이는 토토로의 폭신한 배 위에서 잠들었어요. 나중에 사츠키가 찾았을 때 메이는 숲속 땅바닥에서 자고 있었어요.',
+      },
+      {
+        id: 'PS-400', profile: 'preschool', category: 'totoro', difficulty: 'medium',
+        question: '길을 잃은 메이를 사츠키와 함께 찾아다닌 사람들은 누구인가요?',
+        options: ['우주 비행사들', '해적들', '마을 사람들', '요리사들'],
+        optionImages: ['👨‍🚀', '🏴‍☠️', '👨‍🌾', '👨‍🍳'],
+        answer: 2,
+        hint: '이웃에 살며 논밭에서 일하는 분들이에요.',
+        explanation: '메이가 사라지자 마을 사람들이 모두 나서서 찾아 주었어요. 어려운 일이 생기면 이웃이 서로 도와요.',
+      },
+
+
 
 
       /* ════════ 초등학생 (elementary) 20문제 ════════ */
@@ -6270,13 +7000,14 @@
       const pool = getQuestionPool();
       const speedCount = Math.min(20, pool.length);
       const allCount   = pool.length;
+      const round      = gameState.profile === 'preschool' ? PRESCHOOL_ROUND : null;
 
       // 모드 카드 렌더링 (문제 수 동적 반영)
       const modeGrid = document.getElementById('mode-grid');
       modeGrid.innerHTML = '';
       MODES.forEach(m => {
         let desc = m.desc;
-        if (m.id === 'all')   desc = `${allCount}문제 전부`;
+        if (m.id === 'all')   desc = round && allCount > round.all ? `${round.all}문제 랜덤` : `${allCount}문제 전부`;
         if (m.id === 'speed') desc = `${speedCount}문제 랜덤`;
         const card = document.createElement('div');
         card.className = 'mode-card';
@@ -6302,7 +7033,7 @@
         card.innerHTML = `
           <span class="cat-icon">${cat.icon}</span>
           <span class="cat-label">${cat.label}</span>
-          <span class="cat-count">${count}문제</span>
+          <span class="cat-count">${round && count > round.category ? `${count}문제 중 ${round.category}` : `${count}문제`}</span>
         `;
         card.addEventListener('click', () => {
           catGrid.querySelectorAll('.cat-card').forEach(c => c.classList.remove('selected'));
@@ -6373,6 +7104,52 @@
     /* ─────────────────────────────────────
        퀴즈 초기화
     ───────────────────────────────────── */
+    /* 미취학아동 한 판 문제 수 — 문제 풀이 이보다 많으면 pickQuestions()로 골라 냄 */
+    const PRESCHOOL_ROUND = { all: 40, category: 20, speed: 20 };
+
+    // 문제별 마지막으로 답한 시각 { 문제 id: Date.now() }
+    function getSeenMap() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_SEEN)) || {}; }
+      catch (_) { return {}; }
+    }
+
+    function markSeen(questionId) {
+      const seen = getSeenMap();
+      seen[questionId] = Date.now();
+      try { localStorage.setItem(STORAGE_SEEN, JSON.stringify(seen)); } catch (_) {}
+    }
+
+    // 안 푼 문제 → 푼 지 오래된 문제 순으로 count개를 무작위로 고름
+    // 모두 푼 뒤에는 최근에 푼 문제를 1/4 섞어, 같은 묶음이 번갈아 나오지 않게 함
+    function pickQuestions(pool, count) {
+      if (pool.length <= count) return shuffle(pool);
+      const seen   = getSeenMap();
+      const picked = shuffle(pool.filter(q => !seen[q.id])).slice(0, count);
+      const rest   = count - picked.length;
+      if (rest > 0) {
+        const old        = pool.filter(q => seen[q.id]).sort((a, b) => seen[a.id] - seen[b.id]);
+        const split      = Math.max(rest, Math.ceil(old.length / 2));
+        const recent     = old.slice(split);
+        const recentTake = Math.min(Math.floor(rest / 4), recent.length);
+        picked.push(
+          ...shuffle(old.slice(0, split)).slice(0, rest - recentTake),
+          ...shuffle(recent).slice(0, recentTake),
+        );
+      }
+      return shuffle(picked);
+    }
+
+    // 보기 순서를 섞은 사본 반환 (이미지·정답 번호도 함께 이동, 원본 QUESTIONS는 유지)
+    function shuffleOptions(q) {
+      const order = shuffle([0, 1, 2, 3]);
+      return {
+        ...q,
+        options:      order.map(i => q.options[i]),
+        optionImages: order.map(i => q.optionImages[i]),
+        answer:       order.indexOf(q.answer),
+      };
+    }
+
     function initQuiz() {
       const { mode, category } = gameState;
 
@@ -6388,6 +7165,12 @@
       } else {
         // 'all' 또는 레거시 fallback
         pool = basePool;
+      }
+
+      // 미취학아동: 한 판 문제 수만큼 고르고 보기 순서도 섞음
+      if (gameState.profile === 'preschool') {
+        const source = mode === 'category' ? pool : basePool;
+        pool = pickQuestions(source, PRESCHOOL_ROUND[mode] || PRESCHOOL_ROUND.all).map(shuffleOptions);
       }
 
       // 상태 초기화
@@ -6751,6 +7534,9 @@
         vibrate([80, 40, 80]);
       }
 
+      // 다음 판에서 안 푼 문제를 먼저 내기 위해 기록
+      if (gameState.profile === 'preschool') markSeen(q.id);
+
       // 상태 기록
       gameState.answers.push({
         questionId:   q.id,
@@ -7032,6 +7818,7 @@
     const STORAGE_HISTORY     = 'quiz_game_history';
     const STORAGE_STATS       = 'quiz_player_stats';
     const STORAGE_LEADERBOARD = 'quiz_leaderboard';
+    const STORAGE_SEEN        = 'quiz_seen_questions';
     const HISTORY_MAX         = 100;
 
     /* ─────────────────────────────────────
@@ -7584,6 +8371,7 @@
         localStorage.removeItem(STORAGE_HISTORY);
         localStorage.removeItem(STORAGE_STATS);
         localStorage.removeItem(STORAGE_LEADERBOARD);
+        localStorage.removeItem(STORAGE_SEEN);
       } catch (_) {}
       showScreen('home-screen');
     }

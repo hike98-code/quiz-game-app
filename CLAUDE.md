@@ -37,7 +37,7 @@ npm run test:ui             # Playwright UI 모드
 - `playwright.config.ts`: `webServer`가 `python -m http.server 8765`를 자동 기동(`reuseExistingServer: true`) — 별도 서버 실행 불필요. `baseURL`은 `http://localhost:8765`, 뷰포트는 모바일 크기(390×844) 고정.
 - 테스트 스위트 2벌 공존:
   - `tests/quiz.spec.ts` — 초기 작성된 단일 파일 스위트(10 TC)
-  - `tests/ai-generated/`(`01-home-screen.spec.ts` ~ `11-edge-cases.spec.ts`, 총 93 TC) — `specs/quiz-app-test-plan.md` 테스트 계획서를 기반으로 화면별로 분리 생성된 스위트. 신규 테스트는 이쪽에 추가. 계획서 10번 섹션(데이터 지속성)은 별도 파일 없이 `09-dashboard-and-storage.spec.ts`에 합쳐져 있어 `10-*` 파일이 없음. 테스트 이름은 `TC-NN: ...` 형식.
+  - `tests/ai-generated/`(`01-home-screen.spec.ts` ~ `11-edge-cases.spec.ts`, 총 95 TC) — `specs/quiz-app-test-plan.md` 테스트 계획서를 기반으로 화면별로 분리 생성된 스위트. 신규 테스트는 이쪽에 추가. 계획서 10번 섹션(데이터 지속성)은 별도 파일 없이 `09-dashboard-and-storage.spec.ts`에 합쳐져 있어 `10-*` 파일이 없음. 테스트 이름은 `TC-NN: ...` 형식.
 - `tests/seed.spec.ts`: 테스트 계획서의 각 섹션이 `**Seed:**`로 참조하는 시드 테스트(홈 화면 로드 + localStorage 3종 키 삭제). 다른 spec 실행 전에 자동 실행되는 것이 아니므로, 격리는 각 spec의 `test.beforeEach`에서 `localStorage.removeItem('quiz_game_history' | 'quiz_player_stats' | 'quiz_leaderboard')` 3종을 반복해 확보함 — 새 spec도 동일 패턴 적용. `testDir: './tests'`라 전체 실행 시 seed도 1개 테스트로 함께 실행됨.
 - `.mcp.json`이 `playwright-test` MCP 서버(`npx playwright run-test-mcp-server`)를 등록 — `.claude/agents/`에 정의된 `playwright-test-planner`/`playwright-test-generator`/`playwright-test-healer` 에이전트가 이 서버를 통해 계획 수립·테스트 생성·실패 테스트 수정을 수행.
 - `playwright-report/`, `test-results/`, `test-report-*.html`, `teacher-report-*.html`, `index.backup.*.html`은 생성물로 `.gitignore` 대상.
@@ -88,7 +88,7 @@ npm run test:ui             # Playwright UI 모드
 
 | 프로필 id | 대상 | 문제 풀 | 특이사항 |
 |---|---|---|---|
-| `preschool` | 미취학아동 (7세 이하) | PS-001~330 (320문제, PS-041~050은 결번: 일반 상식 PS-001~020 all easy + 이웃집 토토로 PS-021~040 easy 15·medium 5 + 생물 PS-051~070·디저트 PS-071~090·공룡 PS-091~110·탈것 PS-111~130·우리 몸 PS-131~150·안전 PS-151~170·직업 PS-171~190·계절과 날씨 PS-191~210·뽀로로 PS-211~230·바다 생물 PS-231~250 각 easy 15·medium 5 + 과학 PS-251~262·지리 PS-263~280·일반상식 PS-281~290 — 기본 문제와 합쳐 카테고리별 20문제, easy 15·medium 5 + 피터팬 PS-291~310·인어공주 PS-311~330 각 easy 15·medium 5) | TTS 자동 재생, 보기 하이라이트, 보기 이미지 |
+| `preschool` | 미취학아동 (7세 이하) | PS-001~400 (400문제: 일반 상식 PS-001~020 all easy + 이웃집 토토로 PS-021~050·391~400 + 생물 PS-051~070·디저트 PS-071~090·공룡 PS-091~110·탈것 PS-111~130·우리 몸 PS-131~150·안전 PS-151~170·직업 PS-171~190·계절과 날씨 PS-191~210·뽀로로 PS-211~230·바다 생물 PS-231~250 각 easy 15·medium 5 + 과학 PS-251~262·지리 PS-263~280·일반상식 PS-281~290 — 기본 문제와 합쳐 카테고리별 20문제, easy 15·medium 5 + 피터팬 PS-291~310·인어공주 PS-311~330 각 easy 15·medium 5 + 확대분(easy 5·medium 15): 과학 PS-331~350·지리 PS-351~370·일반상식 PS-371~390) | TTS 자동 재생, 보기 하이라이트, 보기 이미지, 문제 골라 내기·보기 섞기 |
 | `elementary` | 초등학생 (8~13세) | EL-001~040 (40문제, 태권도 포함) | — |
 | `middle` | 중학생 (13~15세) | MS-001~020 (20문제) | — |
 | `general` | 일반/성인 | WH/SC/GE/GN (44문제, profile 필드 없음) | — |
@@ -102,6 +102,12 @@ npm run test:ui             # Playwright UI 모드
 | `all` | 전체 | 전체 문제 순서 셔플 |
 | `category` | 카테고리 전체 | 선택한 카테고리의 basePool 필터 결과 (slice 없음) |
 | `speed` | 20문제 | 전체 랜덤 셔플 + 15초 타이머 |
+
+**미취학아동 출제 방식** (`initQuiz()`에서 preschool만 적용):
+- 한 판 문제 수는 `PRESCHOOL_ROUND`(전체 도전 40 / 카테고리별 20 / 스피드 20). 풀이 더 크면 카드에 '40문제 중 20', '40문제 랜덤'으로 표시.
+- `pickQuestions(pool, count)`: 안 푼 문제 → 푼 지 오래된 문제 순으로 고르고, 모두 푼 뒤에는 최근 문제를 1/4 섞음. 푼 시각은 `handleAnswer()`의 `markSeen()`이 기록.
+- `shuffleOptions(q)`: 보기·보기 이미지·정답 번호를 함께 섞은 **사본**을 반환 (`QUESTIONS` 원본은 그대로). 따라서 해설·힌트에 '1번 보기'처럼 위치를 적으면 안 됨.
+- 목표는 카테고리당 40문제. 진행 상황: 과학·지리·일반상식·토토로 완료, 나머지 12개는 20문제.
 
 ### 점수 계산 (`calculateScore`)
 
@@ -117,7 +123,7 @@ npm run test:ui             # Playwright UI 모드
 
 | 상수 | 설명 |
 |---|---|
-| `QUESTIONS` | 문제 배열 총 424개 (일반 44 + preschool 320 + elementary 40 + middle 20) |
+| `QUESTIONS` | 문제 배열 총 504개 (일반 44 + preschool 400 + elementary 40 + middle 20) |
 | `PREFIXES` | 선택지 접두어 배열 `['①','②','③','④']` |
 | `PROFILES` | 프로필 메타데이터 (4개) |
 | `CATEGORIES` | 카테고리 메타데이터 (18개: history·science·geo·general·taekwondo·totoro·living·dessert·dinosaur·vehicle·body·safety·job·weather·pororo·sea·peterpan·mermaid) |
@@ -128,13 +134,14 @@ npm run test:ui             # Playwright UI 모드
 
 ### localStorage 구조
 
-3개의 키로 분리 관리. **`quizRanking`(구 키)는 마이그레이션 IIFE로 자동 변환 후 삭제됨.**
+4개의 키로 분리 관리. **`quizRanking`(구 키)는 마이그레이션 IIFE로 자동 변환 후 삭제됨.**
 
 | 상수 | 키 | 내용 | 상한 |
 |---|---|---|---|
 | `STORAGE_HISTORY` | `quiz_game_history` | 게임 이력 전체 | 100건 |
 | `STORAGE_STATS` | `quiz_player_stats` | 플레이어 누적 통계 | 1개 객체 |
 | `STORAGE_LEADERBOARD` | `quiz_leaderboard` | 점수 순위표 | 50건 |
+| `STORAGE_SEEN` | `quiz_seen_questions` | 미취학 문제별 마지막으로 푼 시각 `{ id: ms }` | 문제 수만큼 |
 
 **저장 진입점** (2단계):
 - 결과 화면 진입 시 `initResult()` → `buildGameData()` → `saveGameResult(gameData, '')`로 **이력·통계 자동 저장** (닉네임 등록과 무관). `lastSavedGameStart`(= `gameState.gameStartTime`)로 같은 판 중복 저장 방지.
@@ -147,7 +154,7 @@ npm run test:ui             # Playwright UI 모드
 
 **데이터 초기화**:
 - `clearRanking()` — 리더보드만 삭제 (`STORAGE_LEADERBOARD`)
-- `clearAllData()` — 이력·통계·리더보드 전체 삭제 후 홈 화면 전환 (대시보드 화면에서만 노출)
+- `clearAllData()` — 이력·통계·리더보드·푼 문제 기록 전체 삭제 후 홈 화면 전환 (대시보드 화면에서만 노출)
 
 ### TTS (미취학아동 전용)
 
@@ -227,12 +234,12 @@ npm run test:ui             # Playwright UI 모드
 - 공룡 카테고리는 이모지 대신 직접 그린 SVG 그림 15종(`OPTION_SVGS`: trex·triceratops·stegosaurus·brachiosaurus·ankylosaurus·velociraptor·pteranodon·mosasaurus·spinosaurus·parasaurolophus·pachycephalosaurus·compsognathus·maiasaura·iguanodon·diplodocus)을 `'svg:trex'` 형식으로 사용. 새 공룡을 보기에 넣으려면 `OPTION_SVGS`에 같은 스타일(viewBox 0 0 120 80, 오른쪽을 보는 옆모습, 외곽선 #3b3b3b 2px)로 그림을 먼저 추가
 - 전화번호 보기(119 등)는 숫자 문자열이 점 그림으로 그려지므로 키캡 이모지(`'1️⃣1️⃣9️⃣'`)로 적음
 - 행동을 고르는 문제(안전)는 정답 보기만 길어 보이지 않게 보기 글자 길이를 비슷하게 맞춤
-- 국기 이모지는 Windows에서 글자(KR 등)로 보이므로 사용하지 않음. 지리 문제의 나라·지역은 정해 둔 이모지로 통일: 대한민국 🐯 · 일본 🗾 · 미국 🗽 · 중국 🥟 · 프랑스 🥐 · 이집트 🐫 · 호주 🏄 · 서울 🏯 · 부산 🌉 · 대전 🚄 · 제주도 🌴 · 독도 🪨
+- 국기 이모지는 Windows에서 글자(KR 등)로 보이므로 사용하지 않음. 지리 문제의 나라·지역은 정해 둔 이모지로 통일: 대한민국 🐯 · 일본 🗾 · 미국 🗽 · 중국 🥟 · 프랑스 🥐 · 이집트 🐫 · 호주 🏄 · 서울 🏯 · 부산 🌉 · 대전 🚄 · 제주도 🌴 · 독도 🪨 · 이탈리아 🛵 · 네덜란드 🚲 · 몽골 🐎 · 영국 💂 · 아프리카 🥁
 - Unicode 15 이모지(🩶 🩷 🪽 🪈 등)는 구형 기기에서 깨지므로 사용하지 않음
 
 권장 난이도 비율: easy 30% / medium 50% / hard 20%  
 권장 정답 번호 분포: 각 번호(1~4번) 40% 미만, 0% 없도록 유지  
-현재 달성 현황: elementary(태권도 포함)·middle 각 번호 정확히 25%, preschool(320문제) 각 번호 25%
+현재 달성 현황: elementary(태권도 포함)·middle 각 번호 정확히 25%, preschool(400문제) 각 번호 25%
 
 ### 카테고리별 문제 현황
 
@@ -242,9 +249,9 @@ npm run test:ui             # Playwright UI 모드
 | 과학 | `science` | general + elementary + middle | — |
 | 지리 | `geo` | general + elementary + middle | — |
 | 일반상식 | `general` | general + elementary + middle | — |
-| 과학·지리·일반상식 (미취학) | `science`·`geo`·`general` | preschool (기본 PS-001~020 + 추가 PS-251~290) | 각 20문제 |
+| 과학·지리·일반상식 (미취학) | `science`·`geo`·`general` | preschool (기본 PS-001~020 + 추가 PS-251~290·331~390) | 각 40문제 |
 | 태권도 | `taekwondo` | **elementary 전용** (EL-021~040) | 20문제 |
-| 이웃집 토토로 | `totoro` | **preschool 전용** (PS-021~040) | 20문제 |
+| 이웃집 토토로 | `totoro` | **preschool 전용** (PS-021~050·391~400) | 40문제 |
 | 생물 | `living` | **preschool 전용** (PS-051~070, 동물 10·곤충 5·식물 5) | 20문제 |
 | 디저트 | `dessert` | **preschool 전용** (PS-071~090, 서양 디저트 + 한국 간식, 상품명 미사용) | 20문제 |
 | 공룡 | `dinosaur` | **preschool 전용** (PS-091~110, 익룡 프테라노돈·해양 파충류 모사사우루스 각 1 포함 — 해설에 '공룡은 아니에요' 안내) | 20문제 |

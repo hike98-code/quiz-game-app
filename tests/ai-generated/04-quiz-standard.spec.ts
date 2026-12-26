@@ -273,6 +273,8 @@ test.describe('퀴즈 진행 - 일반 및 카테고리 모드', () => {
 
         // 2. 모든 문제에서 답을 고르기 전, 힌트를 펼치고 정답·오답을 고른 후의 화면 높이를 확인한다
         // expect: 어떤 상태에서도 세로·가로 스크롤이 생기지 않는다
+        // (미취학 전체 도전은 40문제만 골라 내므로, 검사할 때는 문제 풀 전체로 바꾼다)
+        if (index === 0 && mode === 'all') await page.evaluate(() => eval('gameState.questions = getQuestionPool()'));
         const overflow: string[] = await page.evaluate(async () => {
           // 화면 전환 애니메이션(8px 이동)이 끝난 뒤 측정
           await Promise.all(document.getElementById('quiz-screen')!.getAnimations().map(a => a.finished));

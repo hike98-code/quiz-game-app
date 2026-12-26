@@ -9,7 +9,7 @@ test.describe('미취학아동 프로필 퀴즈 (Preschool Profile Quiz)', () =>
     await page.getByRole('button', { name: '✏️ 퀴즈 시작하기' }).click();
     await page.locator('.profile-card:first-child').click();
     await page.locator('#btn-profile-next').click();
-    await page.getByText('🌟 전체 도전 320문제 전부').click();
+    await page.getByText('🌟 전체 도전 40문제 랜덤').click();
     await page.getByRole('button', { name: '▶ 시작하기' }).click();
   }
 
@@ -56,8 +56,60 @@ test.describe('미취학아동 프로필 퀴즈 (Preschool Profile Quiz)', () =>
     // 1. 미취학아동 프로필로 전체 도전 모드를 시작한다
     await startPreschoolQuiz(page);
 
-    // expect: 진행 표시가 '1 / 320'으로 시작된다 (미취학아동 문제 풀은 과학·지리·일반상식 60 + 이웃집 토토로 20 + 생물 20 + 디저트 20 + 공룡 20 + 탈것 20 + 우리 몸 20 + 안전 20 + 직업 20 + 계절과 날씨 20 + 뽀로로 20 + 바다 생물 20 + 피터팬 20 + 인어공주 20)
-    await expect(page.getByText('1 / 320')).toBeVisible();
+    // expect: 진행 표시가 '1 / 40'으로 시작된다 (미취학 문제 풀에서 40문제를 골라 출제)
+    await expect(page.getByText('1 / 40')).toBeVisible();
+  });
+
+  test('TC-94: 미취학아동 출제 - 안 푼 문제를 먼저 내고, 모두 푼 뒤에는 새로 섞기', async ({ page }) => {
+    await page.goto('/');
+
+    // 1. 40문제 풀에서 20문제씩 네 판을 고른다 (판마다 모두 푼 것으로 기록)
+    const rounds: string[][] = await page.evaluate(() => eval(`(() => {
+      const pool = QUESTIONS.filter(q => q.profile === 'preschool').slice(0, 40);
+      return [0, 1, 2, 3].map(() => {
+        const ids = pickQuestions(pool, 20).map(q => q.id);
+        const until = Date.now() + 3; while (Date.now() < until);
+        ids.forEach(markSeen);
+        return ids;
+      });
+    })()`));
+
+    // expect: 판마다 중복 없이 20문제다
+    for (const ids of rounds) expect(new Set(ids).size).toBe(20);
+
+    // expect: 첫 판과 둘째 판은 문제가 하나도 겹치지 않는다
+    const overlap = (a: string[], b: string[]) => a.filter(id => b.includes(id)).length;
+    expect(overlap(rounds[0], rounds[1])).toBe(0);
+
+    // expect: 모두 푼 뒤에는 바로 전 판의 문제가 5개만 섞여 나온다
+    expect(overlap(rounds[1], rounds[2])).toBe(5);
+    expect(overlap(rounds[2], rounds[3])).toBe(5);
+  });
+
+  test('TC-95: 미취학아동 출제 - 보기 순서 섞기와 푼 문제 기록', async ({ page }) => {
+    // 1. 미취학아동 프로필로 전체 도전 모드를 시작한다
+    await startPreschoolQuiz(page);
+
+    // expect: 보기 순서가 섞여도 정답과 보기 이미지는 원래 짝을 유지한다
+    const r = await page.evaluate(() => eval(`(() => {
+      const src = id => QUESTIONS.find(q => q.id === id);
+      const pairs = q => q.options.map((o, i) => o + '|' + q.optionImages[i]).sort().join();
+      return {
+        broken: gameState.questions.filter(q => { const s = src(q.id);
+          return s.options[s.answer] !== q.options[q.answer] || pairs(s) !== pairs(q); }).map(q => q.id),
+        moved: gameState.questions.filter(q => src(q.id).options.join() !== q.options.join()).length,
+      };
+    })()`));
+    expect(r.broken).toEqual([]);
+    expect(r.moved).toBeGreaterThan(20);
+
+    // 2. 첫 문제에 답한다
+    const id: string = await page.evaluate(() => eval('gameState.questions[0].id'));
+    await page.locator('#quiz-options .opt-btn').first().click();
+
+    // expect: 푼 문제가 quiz_seen_questions에 기록된다
+    const seen = await page.evaluate(() => JSON.parse(localStorage.getItem('quiz_seen_questions') || '{}'));
+    expect(Object.keys(seen)).toEqual([id]);
   });
 
   test('TC-84: 미취학아동 퀴즈 - 보기 오른쪽에 보기 이미지 표시', async ({ page }) => {
@@ -81,11 +133,11 @@ test.describe('미취학아동 프로필 퀴즈 (Preschool Profile Quiz)', () =>
     // expect: 이미지는 aria-hidden이라 버튼의 접근성 이름(보기 글자)에 섞이지 않는다
     await expect(buttons.first().locator('.opt-img')).toHaveAttribute('aria-hidden', 'true');
 
-    // expect: 미취학 320문제 모두 보기 수와 같은 4개의 이미지를 가지고 있다
+    // expect: 미취학 400문제 모두 보기 수와 같은 4개의 이미지를 가지고 있다
     const counts: number[] = await page.evaluate(() =>
       eval('QUESTIONS').filter((q: any) => q.profile === 'preschool')
         .map((q: any) => (q.optionImages || []).filter((x: string) => x).length));
-    expect(counts).toHaveLength(320);
+    expect(counts).toHaveLength(400);
     expect(counts.every(n => n === 4)).toBe(true);
   });
 
@@ -243,7 +295,7 @@ test.describe('미취학아동 프로필 퀴즈 (Preschool Profile Quiz)', () =>
         (document.querySelector('#quiz-screen .opt-btn') as HTMLElement).click();
         (document.getElementById('btn-next') as HTMLElement).click();
       });
-      await expect(page.getByText('2 / 320')).toBeVisible();
+      await expect(page.getByText('2 / 40')).toBeVisible();
       const q2 = await currentQuestion(page);
 
       // expect: 다음 문제 읽기가 시작된다
