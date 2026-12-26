@@ -1918,6 +1918,160 @@
       .rank-mode-badge { padding: 2px 6px; font-size: 0.68rem; }
       .rank-year       { display: none; }   /* 날짜는 MM-DD만 */
     }
+
+    /* ════════════════════════════════
+       미취학 놀이 (짝 맞추기 · 나는 누구일까요?) — PC 전용
+    ════════════════════════════════ */
+    .mode-card.play-card,
+    #play-section { display: none; }
+
+    @media (min-width: 1024px) {
+      .mode-card.play-card { display: flex; border-style: dashed; }
+      .mode-card.play-card.selected { border-style: solid; }
+      .mode-grid.has-play { max-width: 860px; grid-template-columns: repeat(5, 1fr); }
+      #play-section.show { display: block; }
+    }
+
+    #play-section { width: 100%; max-width: 976px; margin-bottom: 20px; }
+    .play-row { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+    .play-row-label { flex: 0 0 72px; font-weight: 700; color: var(--color-text-sub); }
+    .play-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .play-chip {
+      font: inherit; font-weight: 700; color: var(--color-text);
+      background: var(--color-card);
+      border: 2.5px solid var(--color-border);
+      border-radius: 100px;
+      padding: 10px 18px;
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .play-chip:hover { border-color: var(--color-primary); }
+    .play-chip[aria-pressed="true"] { border-color: var(--color-primary); background: #e8eaf6; }
+    .play-best { min-height: 1.5em; font-weight: 700; color: var(--color-text-sub); }
+
+    /* 놀이 화면 공통 */
+    #memory-screen, #whoami-screen, #play-result-screen { padding: 16px 24px; }
+    .play-top {
+      width: 100%; max-width: 1360px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin-bottom: 14px;
+    }
+    .play-title { font-size: 1.15rem; font-weight: 900; color: var(--color-primary); }
+    .play-info { display: flex; align-items: center; gap: 10px; }
+    .play-pill {
+      background: var(--color-card); border: 2.5px solid var(--color-border);
+      border-radius: 100px; padding: 6px 18px; font-weight: 700; white-space: nowrap;
+    }
+    .play-pill.turn { border-color: var(--color-accent); background: #fff8e1; }
+    .play-btn {
+      font: inherit; font-weight: 700; color: var(--color-primary);
+      background: var(--color-card); border: 2.5px solid var(--color-border);
+      border-radius: var(--radius-btn); padding: 10px 18px; cursor: pointer; white-space: nowrap;
+    }
+    .play-btn:hover:not(:disabled) { border-color: var(--color-primary); }
+    .play-btn:disabled { opacity: 0.45; cursor: default; }
+    .play-btn.main { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+    .play-btn:focus-visible, .play-chip:focus-visible, .mem-card:focus-visible, .who-opt:focus-visible {
+      outline: 4px solid var(--color-accent); outline-offset: 2px;
+    }
+
+    /* 짝 맞추기 — 카드 크기는 화면 너비·높이 중 작은 쪽에 맞춤 */
+    .mem-board {
+      --gap: 14px;
+      --w: min(230px,
+        calc((100vw - 64px - (var(--cols) - 1) * var(--gap)) / var(--cols)),
+        calc((100vh - 130px - (var(--rows) - 1) * var(--gap)) / var(--rows) / 1.18));
+      display: grid; gap: var(--gap);
+      grid-template-columns: repeat(var(--cols), var(--w));
+      margin: auto;
+    }
+    .mem-card {
+      font: inherit; padding: 0; border: 0; background: none; cursor: pointer;
+      width: var(--w); height: calc(var(--w) * 1.18);
+      perspective: 900px;
+    }
+    .mem-inner {
+      position: relative; display: block; width: 100%; height: 100%;
+      transform-style: preserve-3d; transition: transform 0.35s ease;
+    }
+    .mem-card.open .mem-inner { transform: rotateY(180deg); }
+    .mem-face {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border-radius: var(--radius-card); border: 3px solid var(--color-border);
+      box-shadow: var(--shadow-card); backface-visibility: hidden; overflow: hidden;
+    }
+    .mem-back {
+      background: var(--color-primary); border-color: #fff;
+      font-size: calc(var(--w) * 0.4); color: var(--color-accent);
+    }
+    .mem-card:hover:not(.open) .mem-back { border-color: var(--color-accent); }
+    .mem-front { background: var(--color-card); transform: rotateY(180deg); }
+    .mem-front svg { width: 80%; }
+    .mem-name { font-weight: 700; font-size: clamp(0.8rem, calc(var(--w) * 0.105), 1.35rem); white-space: nowrap; }
+    .mem-card.matched .mem-front { border-color: var(--color-correct); background: #f1f8e9; }
+    .mem-card.matched { cursor: default; }
+
+    /* 나는 누구일까요? */
+    .who-body {
+      width: 100%; max-width: 1360px; margin: auto;
+      display: grid; grid-template-columns: minmax(300px, 5fr) 8fr; gap: 24px; align-items: center;
+    }
+    .who-panel {
+      background: var(--color-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+      padding: clamp(14px, 2.6vh, 28px) 24px;
+    }
+    .who-panel h2 { font-size: clamp(1.2rem, 3vh, 1.7rem); font-weight: 900; color: var(--color-primary); margin-bottom: 12px; }
+    .who-clues { list-style: none; display: grid; gap: clamp(6px, 1.2vh, 12px); margin-bottom: 14px; }
+    .who-clues li {
+      display: flex; align-items: center; gap: 12px;
+      min-height: clamp(46px, 8vh, 68px); padding: 6px 14px;
+      border-radius: var(--radius-btn); background: var(--color-bg);
+      font-size: clamp(0.98rem, 2.3vh, 1.2rem); font-weight: 700; line-height: 1.35;
+      word-break: keep-all;
+    }
+    .who-clues li.closed { color: #9e9e9e; font-weight: 500; }
+    .who-clues li.now { background: #fff8e1; }
+    .who-num {
+      flex: 0 0 28px; height: 28px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 0.9rem;
+      background: var(--color-primary); color: #fff;
+    }
+    .closed .who-num { background: #bdbdbd; }
+    .who-msg { min-height: 2.9em; font-weight: 700; line-height: 1.45; margin-bottom: 10px; word-break: keep-all; }
+    .who-msg.good { color: #2e7d32; }
+    .who-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .who-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .who-opt {
+      font: inherit; font-weight: 700; color: var(--color-text);
+      height: clamp(150px, 34vh, 290px); min-width: 0; padding: 8px 4px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      background: var(--color-card); border: 3px solid var(--color-border);
+      border-radius: var(--radius-card); box-shadow: var(--shadow-card); cursor: pointer;
+    }
+    .who-opt:hover:not(:disabled) { border-color: var(--color-primary); }
+    .who-opt .opt-img { margin: 0; font-size: clamp(2.4rem, min(11vh, 5vw), 5.5rem); line-height: 1.1; white-space: nowrap; }
+    .who-opt .opt-svg, .who-opt .opt-svg svg { width: clamp(90px, 10vw, 150px); height: auto; }
+    .who-opt span.who-name { font-size: clamp(0.85rem, 2.2vh, 1.15rem); word-break: keep-all; }
+    .who-opt.wrong { opacity: 0.35; cursor: default; }
+    .who-opt.right { border-color: var(--color-correct); background: #f1f8e9; opacity: 1; }
+    .who-opt:disabled { cursor: default; }
+
+    /* 놀이 결과 */
+    .play-result {
+      margin: auto; width: 100%; max-width: 560px; text-align: center;
+      background: var(--color-card); border-radius: 24px; box-shadow: var(--shadow-card); padding: 36px 32px;
+    }
+    .play-stars { font-size: 4rem; line-height: 1.2; letter-spacing: 6px; }
+    .play-stars .off { filter: grayscale(1); opacity: 0.25; }
+    .play-result h2 { font-size: 1.7rem; font-weight: 900; color: var(--color-primary); margin: 10px 0 8px; }
+    .play-result p { font-size: 1.05rem; line-height: 1.6; }
+    .play-newbest { font-weight: 900; color: #e65100; min-height: 1.6em; }
+    .play-result-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mem-inner { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -2015,6 +2169,9 @@
         <!-- initCategory()가 동적으로 카드 삽입 -->
       </div>
     </div>
+
+    <!-- 놀이 설정 (미취학 · PC 전용, renderPlaySetup()이 채움) -->
+    <div id="play-section"></div>
 
     <div class="cat-actions">
       <button class="btn btn-primary" id="btn-start" disabled onclick="startGame()">
@@ -2201,6 +2358,56 @@
       </button>
     </div>
 
+  </section>
+
+  <!-- 놀이: 그림 짝 맞추기 (미취학 · PC 전용) -->
+  <section id="memory-screen" class="screen">
+    <div class="play-top">
+      <span class="play-title" id="mem-title"></span>
+      <div class="play-info" id="mem-info" aria-live="polite"></div>
+      <button class="play-btn" onclick="showScreen('category-screen')">← 그만하기</button>
+    </div>
+    <div class="mem-board" id="mem-board"></div>
+  </section>
+
+  <!-- 놀이: 나는 누구일까요? (미취학 · PC 전용) -->
+  <section id="whoami-screen" class="screen">
+    <div class="play-top">
+      <span class="play-title" id="who-title"></span>
+      <div class="play-info">
+        <span class="play-pill" id="who-progress"></span>
+        <span class="play-pill" id="who-stars"></span>
+      </div>
+      <button class="play-btn" onclick="showScreen('category-screen')">← 그만하기</button>
+    </div>
+    <div class="who-body">
+      <div class="who-panel">
+        <h2>🕵️ 나는 누구일까요?</h2>
+        <ol class="who-clues" id="who-clues"></ol>
+        <p class="who-msg" id="who-msg" aria-live="polite"></p>
+        <div class="who-actions">
+          <button class="play-btn" id="who-replay" onclick="speakClue()">🔊 다시 듣기</button>
+          <button class="play-btn" id="who-more" onclick="openNextClue()">💡 다음 힌트</button>
+          <button class="play-btn main" id="who-next" onclick="nextWho()"></button>
+        </div>
+      </div>
+      <div class="who-options" id="who-options"></div>
+    </div>
+  </section>
+
+  <!-- 놀이 결과 (미취학 · PC 전용) -->
+  <section id="play-result-screen" class="screen">
+    <div class="play-result">
+      <div class="play-stars" id="play-stars"></div>
+      <h2 id="play-result-title"></h2>
+      <p id="play-result-desc"></p>
+      <p class="play-newbest" id="play-newbest"></p>
+      <div class="play-result-actions">
+        <button class="play-btn main" onclick="startGame()">🔄 한 번 더</button>
+        <button class="play-btn" onclick="showScreen('category-screen')">🎮 다른 놀이</button>
+        <button class="play-btn" onclick="showScreen('home-screen')">🏠 홈으로</button>
+      </div>
+    </div>
   </section>
 
   <!-- ⑤ 순위 기록 화면 -->
@@ -9059,10 +9266,13 @@
     /* ─────────────────────────────────────
        화면 전환
     ───────────────────────────────────── */
+    let playTimer = null;  // 놀이에서 카드 되돌리기·결과 이동 예약
+
     function showScreen(screenId) {
       // 화면 전환 시 타이머·음성 항상 정지
       clearInterval(timerInterval);
       timerInterval = null;
+      clearTimeout(playTimer);
       stopSpeech();
 
       const current = document.querySelector('.screen.visible');
@@ -9086,6 +9296,8 @@
         case 'result-screen':    initResult();    break;
         case 'ranking-screen':   initRanking();   break;
         case 'dashboard-screen': initDashboard(); break;
+        case 'memory-screen':    initMemory();    break;
+        case 'whoami-screen':    initWhoami();    break;
       }
     }
 
@@ -9192,12 +9404,14 @@
       // 모드 카드 렌더링 (문제 수 동적 반영)
       const modeGrid = document.getElementById('mode-grid');
       modeGrid.innerHTML = '';
-      MODES.forEach(m => {
+      const playModes = gameState.profile === 'preschool' ? PLAY_MODES : [];
+      modeGrid.classList.toggle('has-play', playModes.length > 0);
+      [...MODES, ...playModes].forEach(m => {
         let desc = m.desc;
         if (m.id === 'all')   desc = round && allCount > round.all ? `${round.all}문제 랜덤` : `${allCount}문제 전부`;
         if (m.id === 'speed') desc = `${speedCount}문제 랜덤`;
         const card = document.createElement('div');
-        card.className = 'mode-card';
+        card.className = isPlayMode(m.id) ? 'mode-card play-card' : 'mode-card';
         card.dataset.id = m.id;
         card.innerHTML = `
           <span class="mode-icon">${m.icon}</span>
@@ -9234,8 +9448,9 @@
       document.getElementById('cat-section')
         .style.setProperty('--cat-cols', Math.min(catGrid.children.length, Math.max(7, Math.ceil(catGrid.children.length / 2))));
 
-      // 카테고리 섹션 숨김, 시작 버튼 비활성
+      // 카테고리 섹션·놀이 설정 숨김, 시작 버튼 비활성
       document.getElementById('cat-section').style.display = 'none';
+      renderPlaySetup();
       updateStartBtn();
     }
 
@@ -9261,6 +9476,9 @@
         gameState.category = mode === 'all' ? 'all' : null;
       }
 
+      // 놀이 모드일 때만 놀이 설정 표시
+      renderPlaySetup();
+
       updateStartBtn();
     }
 
@@ -9268,11 +9486,483 @@
       const btn = document.getElementById('btn-start');
       const ready = gameState.mode === 'all'
         || gameState.mode === 'speed'
+        || isPlayMode(gameState.mode)
         || (gameState.mode === 'category' && gameState.category !== null);
       btn.disabled = !ready;
     }
 
+    /* ═══════════════════════════════════════════════
+       미취학 놀이 — 그림 짝 맞추기 · 나는 누구일까요? (PC 전용)
+       퀴즈의 점수·순위·통계와 섞지 않고 최고 기록만 STORAGE_PLAY에 저장
+    ═══════════════════════════════════════════════ */
+    const PLAY_MODES = [
+      { id: 'memory', icon: '🃏', label: '짝 맞추기',        desc: '같은 그림 찾기' },
+      { id: 'whoami', icon: '🕵️', label: '나는 누구일까요?', desc: '힌트 듣고 맞히기' },
+    ];
+    const isPlayMode = mode => PLAY_MODES.some(m => m.id === mode);
+    const isPcScreen = () => window.matchMedia('(min-width: 1024px)').matches;
+
+    // 카드 그림은 모두 새로 그린 SVG (viewBox 0 0 100 100). 기존 애니메이션 캐릭터의 모습은 쓰지 않음
+    const MEMORY_THEMES = [
+      { id: 'forest', icon: '🌳', label: '숲속 이야기', cards: [
+        ['도토리', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M30 44C28 66 42 84 50 90C58 84 72 66 70 44Z" fill="#c98a4b"/><path d="M24 44C24 26 38 20 50 20S76 26 76 44C66 50 34 50 24 44Z" fill="#8a5a33"/><path d="M50 20C50 14 53 11 57 9" fill="none"/><path d="M34 32l8 12M46 27l10 19M60 26l6 17M66 32L54 46M54 26L38 46M42 27L30 42" fill="none" stroke-width="1.2"/><path d="M38 56C39 66 43 73 47 78" fill="none" stroke="#e9b981" stroke-width="3"/></g>'],
+        ['우산', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M50 14V78C50 88 36 88 36 79" fill="none" stroke-width="4"/><path d="M12 52C12 28 30 16 50 16S88 28 88 52C82 45 72 45 68 52C64 45 54 45 50 52C46 45 36 45 32 52C28 45 18 45 12 52Z" fill="#e85d5d"/><path d="M50 16C38 26 32 38 32 52M50 16C62 26 68 38 68 52" fill="none"/><path d="M18 66l-3 7M80 64l-3 7M70 78l-3 7M22 84l-3 7" fill="none" stroke="#64b5f6" stroke-width="3"/></g>'],
+        ['큰 나무', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M42 88C46 74 45 64 44 54H57C56 64 56 74 61 88Z" fill="#9b6b43"/><path d="M50 10C36 8 28 18 29 26C17 26 11 38 18 47C16 58 28 66 38 60C44 67 57 67 62 60C73 66 85 58 82 47C90 38 83 26 72 26C72 16 62 8 50 10Z" fill="#6fbf5f"/><path d="M36 30q5-6 11-3M58 40q6-4 11 1M30 46q5-4 10 0" fill="none" stroke="#4a9440"/><path d="M22 88H80" fill="none"/></g>'],
+        ['버스 정류장', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><rect x="46" y="36" width="5" height="52" rx="0" fill="#b0b7bf"/><circle cx="48.5" cy="24" r="15" fill="#ffd54f"/><rect x="39" y="19" width="19" height="9" rx="2" fill="#5c9ded"/><circle cx="43" cy="29.5" r="2.2" fill="#3b3b3b" stroke="none"/><circle cx="54" cy="29.5" r="2.2" fill="#3b3b3b" stroke="none"/><path d="M45 19v5M51 19v5" fill="none" stroke-width="1.4"/><rect x="58" y="64" width="30" height="5" rx="1" fill="#c98a4b"/><path d="M62 69V86M84 69V86" fill="none"/><rect x="24" y="44" width="18" height="22" rx="1" fill="#fff"/><path d="M28 50h10M28 55h10M28 60h6" fill="none" stroke-width="1.4"/><path d="M14 88H90" fill="none"/></g>'],
+        ['옥수수', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><ellipse cx="50" cy="42" rx="16" ry="32" fill="#ffd54f"/><path d="M40 18V66M46 12V72M54 12V72M60 18V66M35 30H65M34 40H66M34 50H66M37 60H63M38 21H62" fill="none" stroke="#d9a520" stroke-width="1.5"/><ellipse cx="50" cy="42" rx="16" ry="32" fill="none"/><path d="M50 92C30 88 22 66 26 44C36 52 44 66 50 92Z" fill="#7cc267"/><path d="M50 92C70 88 78 66 74 44C64 52 56 66 50 92Z" fill="#5fa84e"/></g>'],
+        ['팽이', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M50 10V26" fill="none" stroke-width="5"/><path d="M18 40C18 60 42 74 50 90C58 74 82 60 82 40Z" fill="#ef8354"/><path d="M22 50C34 60 66 60 78 50C74 57 68 63 63 68C56 71 44 71 37 68C32 63 26 57 22 50Z" fill="#ffd166" stroke-width="1.5"/><ellipse cx="50" cy="38" rx="32" ry="12" fill="#5c9ded"/><ellipse cx="50" cy="37" rx="17" ry="6" fill="#fff"/><ellipse cx="50" cy="36" rx="6" ry="2.6" fill="#ef8354"/><path d="M12 72q-5 6 2 11M88 72q5 6-2 11" fill="none" stroke="#9aa5b1"/></g>'],
+        ['도시락', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><rect x="12" y="30" width="76" height="52" rx="9" fill="#d9594c"/><rect x="18" y="36" width="64" height="40" rx="5" fill="#fff"/><path d="M50 36V76" fill="none"/><circle cx="34" cy="56" r="5" fill="#e53935"/><path d="M22 44h.1M28 68h.1M44 43h.1M43 69h.1M24 58h.1M34 43h.1" fill="none" stroke-width="2.4"/><ellipse cx="60" cy="47" rx="7" ry="5" fill="#ffd54f"/><ellipse cx="74" cy="48" rx="5.5" ry="6" fill="#ef8354"/><path d="M55 70C54 60 62 56 66 60C71 56 78 62 77 70Z" fill="#7cc267"/><path d="M20 22H64M22 17L66 14" fill="none" stroke="#9b6b43" stroke-width="3.4"/></g>'],
+        ['새싹', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M14 74C22 62 78 62 86 74C82 90 18 90 14 74Z" fill="#9b6b43"/><path d="M50 68C50 56 50 48 50 38" fill="none" stroke="#4a9440" stroke-width="4.5"/><path d="M50 42C34 44 20 34 18 18C36 16 50 26 50 42Z" fill="#8fd176"/><path d="M50 38C50 22 64 12 82 14C82 32 68 42 50 38Z" fill="#6fbf5f"/><path d="M26 24L46 38M76 20L55 34" fill="none" stroke="#4a9440" stroke-width="1.5"/><circle cx="32" cy="78" r="2" fill="#6d4526" stroke="none"/><circle cx="66" cy="80" r="2" fill="#6d4526" stroke="none"/></g>'],
+      ] },
+      { id: 'snow', icon: '⛄', label: '눈 마을', cards: [
+        ['펭귄', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M22 54C12 60 12 70 17 74C22 70 25 64 26 58ZM78 54C88 60 88 70 83 74C78 70 75 64 74 58Z" fill="#3f4652"/><path d="M50 10C30 10 23 32 23 54C23 76 34 88 50 88S77 76 77 54C77 32 70 10 50 10Z" fill="#3f4652"/><path d="M50 30C44 20 30 25 31 40C31 45 32 47 33 50C30 70 38 84 50 84S70 70 67 50C68 47 69 45 69 40C70 25 56 20 50 30Z" fill="#fff"/><circle cx="41" cy="38" r="2.4" fill="#3b3b3b" stroke="none"/><circle cx="59" cy="38" r="2.4" fill="#3b3b3b" stroke="none"/><path d="M45 43H55L50 50Z" fill="#ffb300"/><ellipse cx="38" cy="90" rx="9" ry="4" fill="#ffb300"/><ellipse cx="62" cy="90" rx="9" ry="4" fill="#ffb300"/><path d="M30 56C42 63 58 63 70 56L69 63C58 69 42 69 31 63Z" fill="#e85d5d"/><path d="M60 64L63 79L70 77L67 62Z" fill="#e85d5d"/></g>'],
+        ['북극곰', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><circle cx="28" cy="24" r="9" fill="#f7fafc"/><circle cx="72" cy="24" r="9" fill="#f7fafc"/><circle cx="28" cy="24" r="4" fill="#cfd8dc" stroke="none"/><circle cx="72" cy="24" r="4" fill="#cfd8dc" stroke="none"/><ellipse cx="50" cy="76" rx="28" ry="17" fill="#f7fafc"/><ellipse cx="50" cy="42" rx="30" ry="27" fill="#f7fafc"/><ellipse cx="50" cy="52" rx="13" ry="10" fill="#fff"/><ellipse cx="50" cy="47" rx="5" ry="3.6" fill="#3b3b3b" stroke="none"/><path d="M50 51v4M44 57q6 4 12 0" fill="none"/><circle cx="37" cy="38" r="2.6" fill="#3b3b3b" stroke="none"/><circle cx="63" cy="38" r="2.6" fill="#3b3b3b" stroke="none"/><ellipse cx="28" cy="50" rx="4" ry="2.6" fill="#f8bbbb" stroke="none"/><ellipse cx="72" cy="50" rx="4" ry="2.6" fill="#f8bbbb" stroke="none"/><ellipse cx="30" cy="84" rx="9" ry="7" fill="#f7fafc"/><ellipse cx="70" cy="84" rx="9" ry="7" fill="#f7fafc"/></g>'],
+        ['여우', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M70 86C92 86 94 62 82 54C82 66 74 70 66 74Z" fill="#ef8b3e"/><path d="M82 54C80 60 82 64 88 66C90 60 88 57 82 54Z" fill="#fff"/><path d="M34 88C30 70 38 60 50 60S70 70 66 88Z" fill="#ef8b3e"/><path d="M43 88C42 76 46 70 50 70S58 76 57 88Z" fill="#fff"/><path d="M20 12L42 24H58L80 12C84 30 80 46 70 54L50 68L30 54C20 46 16 30 20 12Z" fill="#ef8b3e"/><path d="M20 38C30 40 42 46 50 60C58 46 70 40 80 38C78 46 75 50 70 54L50 68L30 54C25 50 22 46 20 38Z" fill="#fff"/><path d="M25 20L35 27C31 29 28 31 26 34ZM75 20L65 27C69 29 72 31 74 34Z" fill="#6b4a3a"/><circle cx="38" cy="40" r="2.4" fill="#3b3b3b" stroke="none"/><circle cx="62" cy="40" r="2.4" fill="#3b3b3b" stroke="none"/><ellipse cx="50" cy="63" rx="4" ry="3" fill="#3b3b3b" stroke="none"/></g>'],
+        ['눈사람', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M29 60L10 46M14 49L8 54M71 60L90 46M86 49L92 54" fill="none" stroke="#8a5a33" stroke-width="3"/><circle cx="50" cy="68" r="24" fill="#fff"/><circle cx="50" cy="34" r="18" fill="#fff"/><rect x="38" y="4" width="24" height="15" rx="2" fill="#4a5568"/><rect x="31" y="17" width="38" height="5" rx="2" fill="#4a5568"/><rect x="38" y="13" width="24" height="4" rx="0" fill="#e85d5d" stroke="none"/><circle cx="44" cy="31" r="2.2" fill="#3b3b3b" stroke="none"/><circle cx="56" cy="31" r="2.2" fill="#3b3b3b" stroke="none"/><path d="M50 36L66 39L50 41Z" fill="#ff9f43"/><path d="M43 44q7 5 13 0" fill="none"/><circle cx="50" cy="64" r="2.4" fill="#3b3b3b" stroke="none"/><circle cx="50" cy="72" r="2.4" fill="#3b3b3b" stroke="none"/><circle cx="50" cy="80" r="2.4" fill="#3b3b3b" stroke="none"/><path d="M33 48C42 55 58 55 67 48L68 54C58 61 42 61 32 54Z" fill="#5c9ded"/><path d="M36 56L32 70L39 72L43 58Z" fill="#5c9ded"/></g>'],
+        ['썰매', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M10 82H78C92 82 94 66 84 64" fill="none" stroke="#d9594c" stroke-width="5"/><path d="M10 82H78C92 82 94 66 84 64" fill="none"/><path d="M26 60V80M50 60V80M70 60V80" fill="none" stroke-width="3"/><rect x="14" y="52" width="68" height="9" rx="4" fill="#d9a066"/><path d="M16 52C12 40 16 30 22 28L28 52Z" fill="#d9594c"/><rect x="38" y="32" width="26" height="20" rx="2" fill="#7cc267"/><path d="M51 32V52M38 41H64" fill="none" stroke="#ffd54f" stroke-width="4"/><rect x="38" y="32" width="26" height="20" rx="2" fill="none"/><path d="M51 31C42 30 40 22 45 21C50 21 51 27 51 31C51 27 53 21 58 21C62 22 60 30 51 31Z" fill="#ffd54f"/><path d="M10 24h.1M84 18h.1M74 34h.1M92 44h.1" fill="none" stroke="#90caf9" stroke-width="6"/></g>'],
+        ['장갑', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M30 70C28 54 26 40 30 26C34 12 60 12 64 26C66 34 66 40 65 46C70 38 80 38 82 46C83 56 72 62 66 70Z" fill="#5c9ded"/><rect x="26" y="68" width="44" height="17" rx="6" fill="#fff"/><path d="M35 71V82M44 71V82M53 71V82M62 71V82" fill="none" stroke="#b0bec5" stroke-width="2"/><path d="M47 26V52M36 32L58 46M58 32L36 46" fill="none" stroke="#fff" stroke-width="3"/></g>'],
+        ['딸기 케이크', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><ellipse cx="50" cy="84" rx="40" ry="7" fill="#e3f2fd"/><path d="M20 46V76C20 84 80 84 80 76V46Z" fill="#fff3d6"/><path d="M20 60C32 66 68 66 80 60V67C68 73 32 73 20 67Z" fill="#f48fb1" stroke-width="1.4"/><ellipse cx="50" cy="46" rx="30" ry="11" fill="#fff"/><path d="M20 46C20 56 28 56 30 50C32 60 42 60 44 54C46 62 56 62 58 54C60 60 70 60 71 50C74 56 80 54 80 46" fill="#fff"/><path d="M50 42C40 36 38 24 43 20H57C62 24 60 36 50 42Z" fill="#e53935"/><path d="M42 21L46 14L50 19L54 14L58 21C53 25 47 25 42 21Z" fill="#7cc267"/><path d="M46 28h.1M54 28h.1M50 34h.1" fill="none" stroke="#ffe082" stroke-width="2.4"/><circle cx="29" cy="43" r="4.5" fill="#e53935"/><circle cx="71" cy="43" r="4.5" fill="#e53935"/></g>'],
+        ['로봇', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M50 18V9" fill="none"/><circle cx="50" cy="8" r="4" fill="#e85d5d"/><rect x="24" y="18" width="52" height="34" rx="8" fill="#b9d6ea"/><rect x="31" y="25" width="38" height="19" rx="5" fill="#37474f"/><circle cx="41" cy="33" r="3.4" fill="#80deea" stroke="none"/><circle cx="59" cy="33" r="3.4" fill="#80deea" stroke="none"/><path d="M44 39q6 4 12 0" fill="none" stroke="#80deea"/><rect x="18" y="28" width="6" height="13" rx="2" fill="#8fa9bb"/><rect x="76" y="28" width="6" height="13" rx="2" fill="#8fa9bb"/><rect x="31" y="55" width="38" height="25" rx="5" fill="#9cc3dc"/><circle cx="42" cy="67" r="4" fill="#ffd54f"/><circle cx="54" cy="67" r="4" fill="#e85d5d"/><path d="M31 61C20 62 16 68 17 76M69 61C80 62 84 68 83 76" fill="none" stroke-width="4"/><circle cx="17" cy="78" r="4.5" fill="#8fa9bb"/><circle cx="83" cy="78" r="4.5" fill="#8fa9bb"/><rect x="34" y="80" width="12" height="11" rx="3" fill="#8fa9bb"/><rect x="54" y="80" width="12" height="11" rx="3" fill="#8fa9bb"/></g>'],
+      ] },
+      { id: 'neverland', icon: '🧚', label: '피터팬 이야기', cards: [
+        ['피터팬', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M41 76V91M59 76V91" fill="none" stroke-width="10"/><path d="M41 76V91M59 76V91" fill="none" stroke="#ffe0c2" stroke-width="6"/><path d="M34 60C22 58 16 48 14 40M66 60C78 62 84 70 85 77" fill="none" stroke="#3b3b3b" stroke-width="8"/><path d="M34 60C22 58 16 48 14 40M66 60C78 62 84 70 85 77" fill="none" stroke="#ffe0c2" stroke-width="4.6"/><path d="M36 54H64L70 80L62 76L56 83L50 77L44 83L38 76L30 80Z" fill="#c5a24a"/><path d="M36 62H64" fill="none" stroke="#8a5a33" stroke-width="4"/><path d="M43 56l5 4M57 56l-5 4M42 70l4 5M58 70l-4 5" fill="none" stroke="#8a6d1f" stroke-width="1.5"/><circle cx="50" cy="35" r="20" fill="#ffe0c2"/><path d="M30 36C26 14 42 10 52 11C70 11 74 24 70 37C67 30 63 26 58 24C52 30 40 28 36 27C33 30 32 33 30 36Z" fill="#8d5a34"/><path d="M33 21C28 17 28 11 30 8C36 9 39 13 39 18ZM45 14C43 8 47 4 50 2C54 6 54 11 51 14ZM61 16C62 10 67 8 71 8C72 13 69 18 65 20Z" fill="#e08a3c"/><circle cx="44" cy="38" r="1.9" fill="#3b3b3b" stroke="none"/><circle cx="56" cy="38" r="1.9" fill="#3b3b3b" stroke="none"/><ellipse cx="40" cy="43" rx="2.6" ry="1.7" fill="#f8a5a5" stroke="none"/><ellipse cx="60" cy="43" rx="2.6" ry="1.7" fill="#f8a5a5" stroke="none"/><path d="M46.5 43q3.5 3.5 7 0" fill="none"/></g>'],
+        ['요정', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M46 52C28 30 10 32 10 46C10 58 30 60 46 56ZM54 52C72 30 90 32 90 46C90 58 70 60 54 56Z" fill="#d6ecff"/><path d="M46 58C32 60 22 68 26 76C32 82 44 70 47 62ZM54 58C68 60 78 68 74 76C68 82 56 70 53 62Z" fill="#e8f4ff"/><path d="M46 78V90M54 78V90" fill="none" stroke-width="3"/><path d="M43 50H57L66 78C60 74 58 82 54 78C52 82 48 82 46 78C42 82 40 74 34 78Z" fill="#b388eb"/><circle cx="50" cy="33" r="17" fill="#ffe0c2"/><path d="M33 36C28 16 40 13 50 13S72 16 67 36C64 27 58 24 50 24S36 27 33 36Z" fill="#4e3b61"/><path d="M33 33C27 42 29 50 34 54C38 48 36 40 34 37ZM67 33C73 42 71 50 66 54C62 48 64 40 66 37Z" fill="#4e3b61"/><circle cx="39" cy="17" r="3.6" fill="#ffd54f"/><circle cx="50" cy="14" r="3.6" fill="#f48fb1"/><circle cx="61" cy="17" r="3.6" fill="#ffd54f"/><circle cx="44.6" cy="36" r="1.71" fill="#3b3b3b" stroke="none"/><circle cx="55.4" cy="36" r="1.71" fill="#3b3b3b" stroke="none"/><ellipse cx="41" cy="40.5" rx="2.3400000000000003" ry="1.53" fill="#f8a5a5" stroke="none"/><ellipse cx="59" cy="40.5" rx="2.3400000000000003" ry="1.53" fill="#f8a5a5" stroke="none"/><path d="M46.85 40.5q3.15 3.15 6.3 0" fill="none"/><path d="M78 18v8M74 22h8M18 16v6M15 19h6M84 82v6M81 85h6" fill="none" stroke="#ffc107" stroke-width="2.6"/></g>'],
+        ['해적 선장', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M22 90C22 70 32 62 50 62S78 70 78 90Z" fill="#3f6fa8"/><path d="M42 63L50 76L58 63Z" fill="#fff"/><path d="M50 76V90" fill="none"/><circle cx="43" cy="84" r="1.8" fill="#ffd54f"/><circle cx="57" cy="84" r="1.8" fill="#ffd54f"/><path d="M30 36C22 46 24 60 30 64C36 60 36 50 34 44ZM70 36C78 46 76 60 70 64C64 60 64 50 66 44Z" fill="#2f2a35"/><circle cx="50" cy="44" r="19" fill="#ffe0c2"/><path d="M12 30C22 10 38 8 50 8S78 10 88 30C72 26 28 26 12 30Z" fill="#2f3640"/><path d="M12 30C28 26 72 26 88 30C76 35 24 35 12 30Z" fill="#ffd54f" stroke-width="1.5"/><circle cx="50" cy="17" r="4.5" fill="#fff"/><path d="M44 23L56 26M56 23L44 26" fill="none" stroke="#fff" stroke-width="2"/><ellipse cx="42" cy="42" rx="5.4" ry="4.6" fill="#2f2a35"/><path d="M32 37L42 40L67 36" fill="none"/><circle cx="58" cy="42" r="2.2" fill="#3b3b3b" stroke="none"/><path d="M50 51C44 47 38 50 33 47C36 55 45 56 50 53C55 56 64 55 67 47C62 50 56 47 50 51Z" fill="#2f2a35"/><path d="M46 58q4 2 8 0" fill="none"/></g>'],
+        ['웬디', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M42 84V92M58 84V92" fill="none" stroke-width="3"/><path d="M38 56C28 60 24 68 24 74M62 56C72 60 76 68 76 74" fill="none" stroke="#3b3b3b" stroke-width="8"/><path d="M38 56C28 60 24 68 24 74M62 56C72 60 76 68 76 74" fill="none" stroke="#fff3b0" stroke-width="4.6"/><path d="M40 52H60L72 86H28Z" fill="#fff3b0"/><path d="M31 79H69" fill="none" stroke="#f2c14e" stroke-width="2.6"/><path d="M30 34C24 52 30 60 36 58L64 58C70 60 76 52 70 34Z" fill="#5d4037"/><circle cx="50" cy="35" r="19" fill="#ffe0c2"/><path d="M31 36C28 16 40 12 50 12S72 16 69 36C62 32 58 26 56 21C50 28 38 30 31 36Z" fill="#5d4037"/><path d="M62 14C56 8 54 16 62 17C70 16 68 8 62 14Z" fill="#ef8354"/><circle cx="44" cy="39" r="1.9" fill="#3b3b3b" stroke="none"/><circle cx="56" cy="39" r="1.9" fill="#3b3b3b" stroke="none"/><ellipse cx="40" cy="44" rx="2.6" ry="1.7" fill="#f8a5a5" stroke="none"/><ellipse cx="60" cy="44" rx="2.6" ry="1.7" fill="#f8a5a5" stroke="none"/><path d="M46.5 44q3.5 3.5 7 0" fill="none"/><rect x="40" y="66" width="20" height="14" rx="1" fill="#ef8354"/><path d="M50 66V80" fill="none"/></g>'],
+        ['악어', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M4 60C10 44 20 34 38 34C42 34 44 34 46 35C46 24 60 24 61 34C70 38 80 38 90 38C97 38 98 48 92 51L62 56C70 60 82 58 91 58C97 60 96 70 88 71C76 73 68 74 62 74V86H50V78H36V86H24V74C16 72 8 68 4 60Z" fill="#77b255"/><path d="M66 55.5l3 6l4-7l4 6l4-7l4 6l4-7" fill="#fff" stroke-width="1.4"/><circle cx="53" cy="33" r="3.4" fill="#fff"/><circle cx="54" cy="33" r="1.8" fill="#3b3b3b" stroke="none"/><circle cx="91" cy="43" r="1.4" fill="#3b3b3b" stroke="none"/><path d="M10 48l3-9l6 4l3-9l7 5l4-8l6 6" fill="#5a9440"/><circle cx="37" cy="57" r="12" fill="#fff"/><path d="M37 49V57L43 60" fill="none" stroke-width="2.4"/><path d="M37 47v1.5M37 65.5v1.5M27 57h1.5M45.5 57h1.5" fill="none" stroke-width="1.4"/><path d="M22 26q4-4 0-9M32 24q4-4 0-9" fill="none" stroke="#ef8354" stroke-width="2.6"/><path d="M10 90H90" fill="none" stroke="#b0bec5"/></g>'],
+        ['해적선', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M50 12V66M30 24V64M70 26V64" fill="none" stroke-width="3"/><path d="M34 20C44 24 56 24 66 20C70 32 70 40 66 50C56 46 44 46 34 50C38 40 38 30 34 20Z" fill="#fff"/><path d="M18 30C22 32 27 32 31 30C33 38 33 44 31 52C27 50 22 50 18 52C21 44 21 38 18 30Z" fill="#ffe9c9"/><path d="M69 30C73 32 78 32 84 30C86 38 86 44 84 52C78 50 73 50 69 52C72 44 72 38 69 30Z" fill="#ffe9c9"/><path d="M50 12L66 7V17L50 19Z" fill="#2f3640"/><path d="M10 58L22 64H76L92 54C90 72 84 82 78 86H24C16 80 12 70 10 58Z" fill="#a9713f"/><path d="M15 70H87" fill="none" stroke="#6d4526"/><circle cx="34" cy="77" r="3.6" fill="#ffd54f"/><circle cx="50" cy="77" r="3.6" fill="#ffd54f"/><circle cx="66" cy="77" r="3.6" fill="#ffd54f"/><path d="M4 88q8-7 16 0t16 0t16 0t16 0t16 0t12-2V96H4Z" fill="#64b5f6"/></g>'],
+        ['보물 상자', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M16 46C14 22 26 16 50 16S86 22 84 46Z" fill="#a9713f"/><path d="M20 46C26 34 38 38 44 34C52 30 58 36 66 34C74 34 78 40 80 46Z" fill="#ffd54f"/><circle cx="36" cy="40" r="5" fill="#ffca28"/><circle cx="52" cy="38" r="5" fill="#ffca28"/><circle cx="66" cy="41" r="5" fill="#ffca28"/><path d="M42 44l5-6l6 6l-6 6Z" fill="#80deea"/><circle cx="28" cy="44" r="3.4" fill="#e85d5d"/><circle cx="73" cy="45" r="3.4" fill="#7cc267"/><rect x="14" y="46" width="72" height="38" rx="3" fill="#b97a45"/><rect x="24" y="46" width="8" height="38" rx="0" fill="#ffd54f"/><rect x="68" y="46" width="8" height="38" rx="0" fill="#ffd54f"/><rect x="42" y="52" width="16" height="16" rx="3" fill="#ffd54f"/><circle cx="50" cy="58" r="2.6" fill="#3b3b3b" stroke="none"/><path d="M50 58V63" fill="none"/></g>'],
+        ['시계탑', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M50 4L64 24H36Z" fill="#5b7f95"/><rect x="34" y="24" width="32" height="28" rx="0" fill="#e8c98f"/><circle cx="50" cy="38" r="11" fill="#fff"/><path d="M50 30V38L56 41" fill="none" stroke-width="2.6"/><rect x="37" y="52" width="26" height="38" rx="0" fill="#d9b270"/><path d="M43 58V84M50 58V84M57 58V84" fill="none" stroke="#a9813f"/><rect x="30" y="49" width="40" height="5" rx="1" fill="#b98f4a"/><path d="M14 90H86" fill="none"/><path d="M82 24A11 11 0 1 1 72 10A9 9 0 0 0 82 24Z" fill="#ffe082"/><path d="M16 24h.1M22 44h.1M84 50h.1M12 60h.1" fill="none" stroke="#ffc107" stroke-width="4.5"/></g>'],
+      ] },
+      { id: 'ocean', icon: '🧜‍♀️', label: '인어공주 이야기', cards: [
+        ['인어공주', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M36 30C22 48 24 66 34 70L62 64C74 62 78 46 66 30Z" fill="#e0b04a"/><path d="M40 56C36 70 44 80 58 82C68 84 74 80 78 74C74 72 72 66 74 62C82 62 90 68 92 76C92 86 84 92 74 90C72 92 56 94 46 90C30 84 28 68 34 56Z" fill="#4db6c9"/><path d="M40 66q4 4 8 0M42 75q5 4 9 0M54 81q4-4 8 0" fill="none" stroke="#2b8494" stroke-width="1.5"/><path d="M37 50H61C62 56 60 62 56 66C48 68 40 66 37 60Z" fill="#f48fb1"/><path d="M38 53C30 56 28 62 30 68M60 53C66 56 68 60 68 64" fill="none" stroke-width="3"/><circle cx="49" cy="31" r="18" fill="#ffe0c2"/><path d="M31 34C27 14 40 11 49 11S72 14 67 34C63 26 60 23 56 20C50 27 38 26 31 34Z" fill="#e0b04a"/><circle cx="36" cy="16" r="3.4" fill="#fff"/><circle cx="43" cy="12" r="3.4" fill="#fff"/><circle cx="50" cy="11" r="3.4" fill="#fff"/><circle cx="57" cy="12" r="3.4" fill="#fff"/><circle cx="43.3" cy="35" r="1.805" fill="#3b3b3b" stroke="none"/><circle cx="54.7" cy="35" r="1.805" fill="#3b3b3b" stroke="none"/><ellipse cx="39.5" cy="39.75" rx="2.4699999999999998" ry="1.615" fill="#f8a5a5" stroke="none"/><ellipse cx="58.5" cy="39.75" rx="2.4699999999999998" ry="1.615" fill="#f8a5a5" stroke="none"/><path d="M45.675 39.75q3.3249999999999997 3.3249999999999997 6.6499999999999995 0" fill="none"/></g>'],
+        ['왕자', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M24 90C24 72 34 62 50 62S76 72 76 90Z" fill="#fff"/><path d="M34 65L66 90H76C76 76 70 68 60 63Z" fill="#5c9ded" stroke-width="1.5"/><circle cx="42" cy="80" r="1.8" fill="#ffd54f"/><path d="M28 74l8-3M72 74l-8-3" fill="none" stroke="#ffc107" stroke-width="4"/><circle cx="50" cy="40" r="20" fill="#ffe0c2"/><path d="M30 42C28 22 40 20 50 20S72 22 70 42C68 34 64 31 60 30C52 33 40 32 34 30C32 33 31 37 30 42Z" fill="#a86b32"/><path d="M33 23L31 7L41 15L50 5L59 15L69 7L67 23C56 19 44 19 33 23Z" fill="#ffd54f"/><circle cx="50" cy="16" r="2.4" fill="#e85d5d"/><circle cx="44" cy="43" r="1.9" fill="#3b3b3b" stroke="none"/><circle cx="56" cy="43" r="1.9" fill="#3b3b3b" stroke="none"/><ellipse cx="40" cy="48" rx="2.6" ry="1.7" fill="#f8a5a5" stroke="none"/><ellipse cx="60" cy="48" rx="2.6" ry="1.7" fill="#f8a5a5" stroke="none"/><path d="M46.5 48q3.5 3.5 7 0" fill="none"/></g>'],
+        ['바다 마녀', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M20 92C22 70 34 60 50 60S78 70 80 92C74 86 70 94 64 88C58 94 54 88 50 92C46 88 42 94 36 88C30 94 26 86 20 92Z" fill="#4b5d7a"/><path d="M28 36C16 40 18 56 14 62C24 62 26 70 32 64L68 64C74 70 76 62 86 62C82 56 84 40 72 36Z" fill="#a7c4bc"/><circle cx="50" cy="42" r="19" fill="#d7e8c8"/><path d="M31 42C28 24 40 20 50 20S72 24 69 42C62 34 56 34 50 30C44 34 38 34 31 42Z" fill="#a7c4bc"/><path d="M37 38l8 3M63 38l-8 3" fill="none" stroke-width="2.6"/><circle cx="43" cy="44" r="2.2" fill="#3b3b3b" stroke="none"/><circle cx="57" cy="44" r="2.2" fill="#3b3b3b" stroke="none"/><path d="M50 45L54 51H49" fill="none"/><path d="M43 55q8 4 14-1" fill="none"/><circle cx="59" cy="52" r="1.4" fill="#7b9e6b" stroke="none"/><path d="M84 34V88" fill="none" stroke="#8a5a33" stroke-width="4"/><circle cx="84" cy="28" r="8" fill="#80deea"/><path d="M80 26q2-3 5-3" fill="none" stroke="#fff"/></g>'],
+        ['바다 임금님', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M22 92C22 74 34 64 50 64S78 74 78 92Z" fill="#3f8fb0"/><circle cx="50" cy="40" r="19" fill="#ffe0c2"/><path d="M31 40C24 60 32 84 50 90C68 84 76 60 69 40C66 50 60 50 56 47C52 45 48 45 44 47C40 50 34 50 31 40Z" fill="#eef3f5"/><path d="M42 62q1 10 5 18M58 62q-1 10-5 18M50 60V78" fill="none" stroke="#b0bec5" stroke-width="1.6"/><path d="M44 53q6 4 12 0" fill="#e57373"/><circle cx="43" cy="38" r="2.2" fill="#3b3b3b" stroke="none"/><circle cx="57" cy="38" r="2.2" fill="#3b3b3b" stroke="none"/><path d="M38 33q5-3 8 0M54 33q4-3 8 0" fill="none" stroke="#b0bec5" stroke-width="3"/><path d="M32 26L28 8L40 16L50 4L60 16L72 8L68 26C56 22 44 22 32 26Z" fill="#ff8a65"/><circle cx="50" cy="17" r="3" fill="#fff"/><circle cx="38" cy="20" r="2.2" fill="#fff"/><circle cx="62" cy="20" r="2.2" fill="#fff"/></g>'],
+        ['왕관', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M16 74L10 30L32 48L50 20L68 48L90 30L84 74Z" fill="#ffd54f"/><rect x="15" y="72" width="70" height="13" rx="4" fill="#ffb300"/><circle cx="10" cy="28" r="5" fill="#80deea"/><circle cx="50" cy="17" r="6" fill="#f48fb1"/><circle cx="90" cy="28" r="5" fill="#80deea"/><circle cx="32" cy="79" r="3.4" fill="#e85d5d"/><circle cx="50" cy="79" r="3.4" fill="#5c9ded"/><circle cx="68" cy="79" r="3.4" fill="#7cc267"/><path d="M50 46L57 56L50 66L43 56Z" fill="#80deea"/></g>'],
+        ['조개와 진주', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M50 52C30 50 14 40 12 26C18 18 26 20 28 24C30 12 42 10 46 18C48 10 52 10 54 18C58 10 70 12 72 24C74 20 82 18 88 26C86 40 70 50 50 52Z" fill="#f8b4c8"/><path d="M50 52L28 24M50 52L46 18M50 52L54 18M50 52L72 24" fill="none" stroke="#d47a98" stroke-width="1.6"/><path d="M10 62C14 82 32 90 50 90S86 82 90 62C78 54 22 54 10 62Z" fill="#f48fb1"/><ellipse cx="50" cy="62" rx="37" ry="8" fill="#fff0f5"/><circle cx="50" cy="56" r="11" fill="#fff"/><path d="M44 53q2-5 7-5" fill="none" stroke="#b3e5fc" stroke-width="3"/><path d="M26 74q24 10 48 0" fill="none" stroke="#d47a98" stroke-width="1.6"/></g>'],
+        ['돌고래', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M10 58C12 34 34 20 56 24L66 12C70 18 70 26 69 30C80 38 86 52 84 66L94 78C86 80 80 78 78 76C72 82 64 84 60 82C64 78 70 72 70 66C62 54 44 52 30 60C24 64 12 66 4 64C4 62 6 60 10 58Z" fill="#5fa8dc"/><path d="M14 61C30 46 54 46 70 66C62 54 44 52 30 60C24 64 18 65 12 65Z" fill="#e3f2fd" stroke-width="1.4"/><path d="M40 56C38 66 42 74 48 76C52 70 52 62 50 55Z" fill="#4a90c4"/><circle cx="27" cy="46" r="2.6" fill="#3b3b3b" stroke="none"/><path d="M14 59q8 1 13-5" fill="none"/><path d="M8 90q8-7 16 0t16 0t16 0t16 0t16 0" fill="none" stroke="#64b5f6" stroke-width="3"/><path d="M18 24v6M15 27h6" fill="none" stroke="#90caf9"/></g>'],
+        ['바닷속 성', '<g stroke="#3b3b3b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><rect x="26" y="46" width="48" height="40" rx="0" fill="#ffe0b2"/><rect x="14" y="38" width="18" height="48" rx="0" fill="#ffcc99"/><rect x="68" y="38" width="18" height="48" rx="0" fill="#ffcc99"/><rect x="40" y="26" width="20" height="30" rx="0" fill="#ffcc99"/><path d="M12 38L23 18L34 38ZM66 38L77 18L88 38ZM37 26L50 5L63 26Z" fill="#ef7f9a"/><path d="M41 86V70C41 60 59 60 59 70V86Z" fill="#4b7f9b"/><circle cx="23" cy="52" r="4" fill="#4b7f9b"/><circle cx="77" cy="52" r="4" fill="#4b7f9b"/><circle cx="50" cy="40" r="4" fill="#4b7f9b"/><path d="M6 86H94" fill="none"/><path d="M8 86C4 76 12 72 8 62M92 86C96 76 88 72 92 62" fill="none" stroke="#5fa84e" stroke-width="4"/><circle cx="38" cy="12" r="2.6" fill="#e3f2fd"/><circle cx="70" cy="10" r="3.4" fill="#e3f2fd"/><circle cx="92" cy="24" r="2.6" fill="#e3f2fd"/><circle cx="8" cy="26" r="3.4" fill="#e3f2fd"/></g>'],
+      ] },
+    ];
+    const MEMORY_SIZES = [
+      { id: 'easy',   label: '쉬움 8장',    pairs: 4, cols: 4, rows: 2 },
+      { id: 'normal', label: '보통 12장',   pairs: 6, cols: 6, rows: 2 },
+      { id: 'hard',   label: '어려움 16장', pairs: 8, cols: 8, rows: 2 },
+    ];
+    const MEMORY_PLAYERS = ['🐰 토끼', '🐻 곰'];
+
+    // 힌트는 어려운 것 → 쉬운 것 순서로 4개, 마지막 힌트로는 반드시 하나로 정해져야 함
+    const WHO_TOPICS = [
+      { id: 'animal', icon: '🐘', label: '동물', items: [
+        ['코끼리', '🐘', '나는 풀과 나뭇잎을 먹어요.', '나는 땅에 사는 동물 가운데 몸집이 가장 커요.', '내 귀는 부채처럼 커다래요.', '나는 긴 코로 물을 뿌려요.'],
+        ['기린', '🦒', '나는 더운 초원에 살아요.', '나는 잠을 아주 조금만 자요.', '내 몸에는 갈색 얼룩무늬가 있어요.', '나는 목이 아주 길어서 높은 나뭇잎을 먹어요.'],
+        ['사자', '🦁', '나는 고기를 먹어요.', '나는 가족과 무리를 지어 살아요.', '나를 동물의 왕이라고 불러요.', '수컷은 얼굴 둘레에 멋진 갈기가 있어요.'],
+        ['토끼', '🐰', '나는 풀과 채소를 잘 먹어요.', '내 꼬리는 솜뭉치처럼 짧아요.', '나는 깡충깡충 뛰어요.', '내 귀는 아주 길쭉해요.'],
+        ['펭귄', '🐧', '나는 알에서 태어나요.', '나는 바닷속을 쌩쌩 헤엄쳐요.', '나는 날개가 있지만 하늘을 날지 못해요.', '나는 얼음 위를 뒤뚱뒤뚱 걸어요.'],
+        ['원숭이', '🐵', '나는 여럿이 모여 살아요.', '나는 손으로 물건을 잘 잡아요.', '나는 나무를 아주 잘 타요.', '나는 "우끼끼!" 하고 바나나를 좋아하는 것으로 유명해요.'],
+        ['캥거루', '🦘', '나는 풀을 먹어요.', '나는 호주에 살아요.', '나는 뒷다리로 멀리멀리 뛰어요.', '나는 배 주머니에 아기를 넣고 다녀요.'],
+        ['거북', '🐢', '나는 알에서 태어나요.', '나는 아주 오래 살아요.', '나는 느릿느릿 걸어요.', '나는 등에 단단한 등딱지가 있어요.'],
+        ['개구리', '🐸', '나는 알에서 태어나요.', '나는 긴 혀로 벌레를 잡아먹어요.', '나는 어릴 때 올챙이였어요.', '나는 "개굴개굴" 노래해요.'],
+        ['고양이', '🐱', '나는 사람과 함께 살기도 해요.', '나는 깜깜한 밤에도 잘 봐요.', '나는 혀로 털을 깨끗이 닦아요.', '나는 "야옹" 하고 울어요.'],
+        ['강아지', '🐶', '나는 사람과 아주 친해요.', '나는 냄새를 정말 잘 맡아요.', '나는 반가우면 꼬리를 흔들어요.', '나는 "멍멍!" 하고 짖어요.'],
+        ['돼지', '🐷', '나는 농장에 살아요.', '나는 무엇이든 잘 먹어요.', '나는 진흙 목욕을 좋아해요.', '나는 "꿀꿀" 하고 울어요.'],
+        ['닭', '🐔', '나는 농장에 살아요.', '나는 날개가 있지만 멀리 날지 못해요.', '내 아기는 병아리예요.', '나는 아침에 "꼬끼오!" 하고 울어요.'],
+        ['고슴도치', '🦔', '나는 몸집이 작아요.', '나는 주로 밤에 돌아다녀요.', '나는 무서우면 몸을 동그랗게 말아요.', '내 등에는 뾰족한 가시가 가득해요.'],
+        ['박쥐', '🦇', '나는 새끼에게 젖을 먹여요.', '나는 밤에 돌아다녀요.', '나는 하늘을 날지만 새가 아니에요.', '나는 동굴에 거꾸로 매달려 자요.'],
+        ['나비', '🦋', '나는 몸이 아주 가벼워요.', '나는 어릴 때 애벌레였어요.', '나는 꽃의 꿀을 먹어요.', '나는 알록달록한 날개로 팔랑팔랑 날아요.'],
+      ] },
+      { id: 'sea', icon: '🐙', label: '바다 생물', items: [
+        ['문어', '🐙', '나는 아주 똑똑해요.', '나는 몸이 흐물흐물해요.', '나는 위험하면 까만 먹물을 뿜어요.', '나는 다리가 여덟 개예요.'],
+        ['상어', '🦈', '나는 물고기예요.', '나는 아주 빠르게 헤엄쳐요.', '등지느러미를 물 위로 삐죽 내밀어요.', '내 이빨은 뾰족하고 여러 줄이에요.'],
+        ['고래', '🐳', '나는 물고기가 아니에요.', '나는 새끼에게 젖을 먹여요.', '나는 몸집이 정말 정말 커요.', '나는 머리 위로 물을 분수처럼 뿜어요.'],
+        ['돌고래', '🐬', '나는 물고기가 아니에요.', '나는 아주 똑똑해요.', '나는 휘파람 같은 소리로 이야기해요.', '나는 물 위로 펄쩍 뛰어올라 재주를 넘어요.'],
+        ['게', '🦀', '나는 껍데기가 딱딱해요.', '나는 바닷가 모래밭에서 볼 수 있어요.', '나는 무엇이든 꽉 집는 커다란 앞발이 있어요.', '나는 옆으로 걸어요.'],
+        ['불가사리', '⭐', '나는 바위에 딱 붙어 있어요.', '나는 아주 천천히 움직여요.', '나는 팔이 떨어져도 다시 자라요.', '나는 별처럼 생겼어요.'],
+        ['복어', '🐡', '나는 물고기예요.', '내 몸에는 무서운 독이 있어요.', '나는 통통하고 귀엽게 생겼어요.', '나는 화가 나면 몸을 풍선처럼 부풀려요.'],
+        ['오징어', '🦑', '나는 뼈가 없어요.', '나는 까만 먹물을 뿜어요.', '내 머리는 세모 모양이에요.', '나는 다리가 열 개예요.'],
+        ['바다거북', '🐢', '나는 알에서 태어나요.', '나는 아주 오래 살아요.', '나는 알을 낳으러 모래밭으로 올라와요.', '나는 단단한 등딱지를 지고 헤엄쳐요.'],
+        ['새우', '🦐', '나는 껍데기가 있어요.', '나는 긴 수염이 있어요.', '나는 익으면 빨갛게 변해요.', '내 등은 동그랗게 굽어 있어요.'],
+        ['해달', '🦦', '나는 새끼에게 젖을 먹여요.', '나는 털이 아주 빽빽해서 따뜻해요.', '나는 물 위에 누워서 둥둥 떠 있어요.', '나는 배 위에 돌을 놓고 조개를 깨 먹어요.'],
+        ['조개', '🦪', '나는 갯벌 속에 숨어 있어요.', '나는 발가락도 손가락도 없어요.', '내 안에서 반짝이는 진주가 나오기도 해요.', '나는 껍데기 두 장을 꼭 닫고 있어요.'],
+        ['해파리', '🎐', '나는 뼈가 없어요.', '나는 물을 따라 둥실둥실 떠다녀요.', '나를 만지면 따끔하게 쏘아요.', '나는 투명한 우산처럼 생겼어요.'],
+        ['소라게', '🐚', '나는 바닷가에 살아요.', '나는 집게발이 있어요.', '나는 몸이 자라면 이사를 해요.', '나는 고둥 껍데기를 집처럼 지고 다녀요.'],
+      ] },
+      { id: 'dino', icon: '🦖', label: '공룡', items: [
+        ['티라노사우루스', 'svg:trex', '나는 두 발로 걸어요.', '나는 고기를 먹어요.', '나는 무는 힘이 아주 세요.', '나는 머리가 크고 앞다리가 아주 짧아요.'],
+        ['트리케라톱스', 'svg:triceratops', '나는 네 발로 걸어요.', '나는 풀을 먹어요.', '내 목 뒤에는 커다란 방패 같은 뼈가 있어요.', '내 얼굴에는 뿔이 세 개 있어요.'],
+        ['스테고사우루스', 'svg:stegosaurus', '나는 풀을 먹어요.', '나는 몸에 비해 머리가 아주 작아요.', '내 꼬리 끝에는 뾰족한 가시가 있어요.', '내 등에는 커다란 판이 줄지어 있어요.'],
+        ['브라키오사우루스', 'svg:brachiosaurus', '나는 나뭇잎을 먹어요.', '나는 몸집이 아주아주 커요.', '나는 앞다리가 뒷다리보다 길어요.', '나는 기린처럼 목을 높이 들어요.'],
+        ['안킬로사우루스', 'svg:ankylosaurus', '나는 풀을 먹어요.', '나는 몸이 낮고 넓적해요.', '나는 갑옷을 입은 것 같아요.', '내 꼬리 끝에는 망치 같은 뼈 뭉치가 있어요.'],
+        ['벨로키랍토르', 'svg:velociraptor', '나는 고기를 먹어요.', '나는 몸집이 칠면조만 해요.', '내 몸에는 깃털이 있어요.', '내 뒷발에는 낫처럼 휜 발톱이 있어요.'],
+        ['프테라노돈', 'svg:pteranodon', '나는 물고기를 먹어요.', '나는 이빨이 없어요.', '나는 사실 공룡이 아니라 익룡이에요.', '나는 커다란 날개로 하늘을 날아요.'],
+        ['모사사우루스', 'svg:mosasaurus', '나는 고기를 먹어요.', '나는 사실 공룡이 아니에요.', '내 다리는 지느러미처럼 생겼어요.', '나는 바닷속을 헤엄치며 살아요.'],
+        ['스피노사우루스', 'svg:spinosaurus', '나는 고기를 먹어요.', '나는 물가에서 살아요.', '내 주둥이는 악어처럼 길쭉해요.', '내 등에는 커다란 돛이 솟아 있어요.'],
+        ['파라사우롤로푸스', 'svg:parasaurolophus', '나는 풀을 먹어요.', '내 주둥이는 오리처럼 넓적해요.', '나는 나팔 같은 소리를 냈을 거라고 해요.', '내 머리 뒤에는 긴 관 모양 볏이 있어요.'],
+        ['파키케팔로사우루스', 'svg:pachycephalosaurus', '나는 두 발로 걸어요.', '내 이름은 두꺼운 머리 도마뱀이라는 뜻이에요.', '나는 박치기를 했을 거라고 해요.', '나는 동그란 헬멧을 쓴 것 같아요.'],
+        ['이구아노돈', 'svg:iguanodon', '나는 풀을 먹어요.', '사람들이 아주 일찍 발견한 공룡 가운데 하나예요.', '내 뼈를 처음 본 사람은 가시를 코뿔이라고 생각했어요.', '내 엄지손가락은 뾰족한 송곳 같아요.'],
+      ] },
+      { id: 'vehicle', icon: '🚒', label: '탈것', items: [
+        ['소방차', '🚒', '나는 급할 때 큰 소리를 내요.', '나는 빨간색이에요.', '나는 긴 사다리를 싣고 다녀요.', '나는 물을 뿜어 불을 꺼요.'],
+        ['구급차', '🚑', '나는 급할 때 큰 소리를 내요.', '다른 차들이 나에게 길을 비켜 줘요.', '내 안에는 침대가 있어요.', '나는 아픈 사람을 병원에 데려다줘요.'],
+        ['경찰차', '🚓', '나는 급할 때 큰 소리를 내요.', '나는 지붕에서 불빛이 반짝여요.', '나는 동네를 돌며 사람들을 지켜요.', '나는 도둑을 잡으러 가요.'],
+        ['버스', '🚌', '나는 바퀴가 있어요.', '나는 여러 사람을 한꺼번에 태워요.', '사람들이 나를 타려고 줄을 서요.', '나는 정류장마다 멈춰요.'],
+        ['기차', '🚂', '나는 많은 사람을 태워요.', '나는 역에서 멈춰요.', '나는 여러 칸이 길게 이어져 있어요.', '나는 철로 위를 칙칙폭폭 달려요.'],
+        ['비행기', '✈️', '나는 먼 나라까지 갈 수 있어요.', '나를 타려면 공항에 가야 해요.', '나는 활주로를 쌩 달려요.', '나는 커다란 날개로 하늘을 날아요.'],
+        ['헬리콥터', '🚁', '나는 하늘을 날아요.', '나는 산에서 다친 사람을 구하기도 해요.', '나는 제자리에 떠 있을 수 있어요.', '내 머리 위에서 프로펠러가 빙글빙글 돌아요.'],
+        ['로켓', '🚀', '나는 아주아주 빨라요.', '사람들이 숫자를 거꾸로 세면 출발해요.', '나는 꼬리에서 불꽃을 뿜어요.', '나는 우주까지 날아가요.'],
+        ['자전거', '🚲', '나는 엔진이 없어요.', '나를 탈 때는 헬멧을 써요.', '나는 바퀴가 두 개예요.', '발로 페달을 밟으면 내가 움직여요.'],
+        ['트랙터', '🚜', '나는 힘이 아주 세요.', '나는 시골에서 많이 볼 수 있어요.', '나는 뒷바퀴가 아주 커요.', '나는 농부를 도와 밭을 갈아요.'],
+        ['큰 배', '🛳️', '나는 바퀴가 없어요.', '나는 자동차도 실을 수 있어요.', '나는 항구에서 쉬어요.', '나는 바다 위에 둥둥 떠서 가요.'],
+        ['잠수함', '🤿', '나는 바퀴가 없어요.', '나는 창문이 아주 작아요.', '나는 물고기를 가까이에서 봐요.', '나는 바닷속 깊이 들어가요.'],
+        ['열기구', '🎈', '나는 엔진 소리가 나지 않아요.', '나는 바람을 따라 움직여요.', '사람들은 내 바구니에 타요.', '나는 뜨거운 공기로 둥실 떠올라요.'],
+        ['썰매', '🛷', '나는 엔진이 없어요.', '나는 바퀴도 없어요.', '나는 겨울을 좋아해요.', '나는 눈 위를 쌩 미끄러져요.'],
+      ] },
+      { id: 'job', icon: '👩‍🚒', label: '직업', items: [
+        ['의사', '🧑‍⚕️', '나는 하얀 옷을 입어요.', '나는 사람들에게 "어디가 불편하세요?" 하고 물어요.', '나는 목에 청진기를 걸고 있어요.', '나는 병원에서 아픈 사람을 치료해요.'],
+        ['소방관', '🧑‍🚒', '나는 언제든 달려갈 준비를 해요.', '나는 두꺼운 옷과 헬멧을 써요.', '119에 전화하면 내가 가요.', '나는 활활 타는 불을 꺼요.'],
+        ['경찰관', '👮', '나는 제복을 입어요.', '나는 길 잃은 아이를 도와줘요.', '112에 전화하면 내가 가요.', '나는 도둑을 잡아요.'],
+        ['요리사', '🧑‍🍳', '나는 불과 칼을 조심조심 써요.', '나는 재료를 썰고 볶아요.', '나는 높고 하얀 모자를 써요.', '나는 맛있는 음식을 만들어요.'],
+        ['농부', '🧑‍🌾', '나는 아침 일찍 일어나요.', '나는 비가 오는지 날씨를 잘 살펴요.', '나는 트랙터를 타기도 해요.', '나는 논과 밭에서 쌀과 채소를 길러요.'],
+        ['화가', '🧑‍🎨', '나는 예쁜 것을 자세히 봐요.', '내 옷에는 색이 묻기도 해요.', '나는 붓과 물감을 써요.', '나는 멋진 그림을 그려요.'],
+        ['가수', '🧑‍🎤', '나는 연습을 아주 많이 해요.', '나는 무대에 서요.', '나는 마이크를 들어요.', '나는 노래를 불러요.'],
+        ['우주 비행사', '🧑‍🚀', '나는 아주 힘든 훈련을 받아요.', '나는 두껍고 하얀 옷을 입어요.', '나는 일할 때 둥둥 떠다녀요.', '나는 로켓을 타고 우주로 가요.'],
+        ['선생님', '🧑‍🏫', '나는 아이들을 좋아해요.', '나는 책을 읽어 줘요.', '나는 칠판에 글씨를 써요.', '나는 학교나 유치원에서 아이들을 가르쳐요.'],
+        ['미용사', '💇', '나는 손을 섬세하게 움직여요.', '내 앞에는 커다란 거울이 있어요.', '나는 가위와 빗을 써요.', '나는 머리카락을 예쁘게 잘라요.'],
+        ['집배원', '📮', '나는 여러 동네를 다녀요.', '나는 주소를 잘 찾아요.', '나는 큰 가방을 가지고 다녀요.', '나는 편지를 집집마다 가져다줘요.'],
+        ['어부', '🎣', '나는 새벽에 일하러 가요.', '나는 날씨와 파도를 잘 살펴요.', '나는 배를 타고 나가요.', '나는 그물로 물고기를 잡아요.'],
+        ['치과 의사', '🦷', '나는 마스크를 쓰고 일해요.', '나는 "아~ 해 보세요" 하고 말해요.', '나는 작은 거울로 입속을 봐요.', '나는 썩은 이를 치료해요.'],
+        ['수의사', '🩺🐶', '나는 아픈 친구를 치료해요.', '내 환자는 말을 하지 못해요.', '내 환자는 꼬리를 흔들기도 해요.', '나는 강아지와 고양이를 치료해요.'],
+      ] },
+      { id: 'cartoon', icon: '🎬', label: '만화 친구들', items: [
+        ['토토로', '🐾', '나는 숲에 살아요.', '나는 낮잠을 좋아해요.', '나는 커다란 나무 아래에 살고 몸이 회색이에요.', '나는 메이와 사츠키의 커다란 숲속 친구예요.'],
+        ['고양이버스', '🐱🚌', '나는 아주 빨리 달려요.', '나는 다리가 열두 개예요.', '나는 두 눈을 반짝여 밤길을 비춰요.', '사츠키는 나를 타고 동생을 찾으러 갔어요.'],
+        ['메이', '🧒', '나는 언니가 있어요.', '나는 호기심이 많아요.', '나는 엄마에게 옥수수를 드리고 싶었어요.', '나는 사츠키의 동생이에요.'],
+        ['뽀로로', '🐧', '나는 눈 덮인 마을에 살아요.', '나는 장난을 좋아해요.', '나는 하늘을 나는 것이 꿈이에요.', '나는 고글을 쓴 꼬마 펭귄이에요.'],
+        ['크롱', '🦖', '나는 눈 덮인 마을에 살아요.', '나는 알에서 태어났어요.', '나는 뽀로로를 형처럼 따라다녀요.', '나는 초록색 아기 공룡이에요.'],
+        ['루피', '🦫', '나는 눈 덮인 마을에 살아요.', '나는 부끄러움이 많아요.', '나는 딸기 케이크를 잘 만들어요.', '나는 분홍색 비버예요.'],
+        ['에디', '🦊', '나는 눈 덮인 마을에 살아요.', '나는 과학자가 되고 싶어요.', '나는 로봇 로디를 만들었어요.', '나는 발명을 잘하는 여우예요.'],
+        ['포비', '🐻‍❄️', '나는 눈 덮인 마을에 살아요.', '나는 책 읽기와 음악을 좋아해요.', '나는 몸집이 크고 마음씨가 착해요.', '나는 하얀 북극곰이에요.'],
+        ['통통이', '🐲', '나는 산속 동굴에 살아요.', '나는 가끔 실수를 해요.', '나는 마법봉을 휘둘러요.', '나는 마법을 부리는 꼬마 용이에요.'],
+        ['피터팬', '👦', '나는 어른이 되고 싶지 않아요.', '나는 네버랜드에 살아요.', '나는 잃어버린 그림자를 찾으러 갔어요.', '나는 초록 옷을 입고 하늘을 나는 소년이에요.'],
+        ['팅커벨', '🧚', '나는 몸이 아주 작아요.', '나는 샘이 많아요.', '내가 말하면 방울 소리가 나요.', '나는 피터팬의 요정 친구예요.'],
+        ['후크 선장', '🏴‍☠️', '나는 커다란 배를 타고 다녀요.', '나는 똑딱똑딱 소리를 무서워해요.', '나는 피터팬을 잡고 싶어요.', '내 한쪽 손은 갈고리예요.'],
+        ['에리얼', '🧜‍♀️', '나는 노래를 아주 잘해요.', '나는 언니가 여섯 명이에요.', '나는 사람들의 물건을 모아요.', '나는 빨간 머리 인어공주예요.'],
+        ['세바스찬', '🦀', '나는 음악을 만들어요.', '나는 트라이튼 왕의 신하예요.', '요리사가 나를 요리하려고 했어요.', '나는 에리얼을 따라다니는 빨간 게예요.'],
+        ['우르술라', '🐙', '나는 욕심이 많아요.', '나는 예쁜 아가씨로 변신했어요.', '나는 조개 목걸이에 목소리를 담았어요.', '나는 에리얼을 속인 바다 마녀예요.'],
+        ['플라운더', '🐠', '나는 바닷속에 살아요.', '나는 겁이 조금 많아요.', '나는 상어에게 쫓긴 적이 있어요.', '나는 에리얼의 친구인 노란 물고기예요.'],
+      ] },
+    ];
+    const WHO_ROUND   = 10;  // 한 판 문제 수
+    const WHO_OPTIONS = 8;   // 보기 그림 수
+
+    // 마지막으로 고른 설정 (한 판 더 할 때 유지)
+    const playSetup = { theme: 'forest', size: 'easy', players: 1, topic: 'all' };
+
+    function getPlayBest() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_PLAY)) || {}; }
+      catch (_) { return {}; }
+    }
+
+    // 별이 더 많거나, 별이 같고 value가 더 좋으면 저장하고 true 반환
+    function savePlayBest(key, stars, value, lowerIsBetter) {
+      const best = getPlayBest();
+      const old  = best[key];
+      const better = !old || stars > old.stars
+        || (stars === old.stars && (lowerIsBetter ? value < old.value : value > old.value));
+      if (!better) return false;
+      best[key] = { stars, value };
+      try { localStorage.setItem(STORAGE_PLAY, JSON.stringify(best)); } catch (_) {}
+      return true;
+    }
+
+    /* ── 놀이 설정 (모드 선택 화면) ── */
+    function renderPlaySetup() {
+      const section = document.getElementById('play-section');
+      const mode    = gameState.mode;
+      section.classList.toggle('show', isPlayMode(mode));
+      if (!isPlayMode(mode)) { section.innerHTML = ''; return; }
+
+      const row = (label, key, items) => `
+        <div class="play-row" role="group" aria-label="${label}">
+          <span class="play-row-label">${label}</span>
+          <div class="play-chips">${items.map(([value, text]) =>
+            `<button class="play-chip" data-key="${key}" data-value="${value}" aria-pressed="${String(playSetup[key]) === String(value)}">${text}</button>`).join('')}
+          </div>
+        </div>`;
+
+      let html, best;
+      if (mode === 'memory') {
+        html = row('그림', 'theme', [...MEMORY_THEMES.map(t => [t.id, `${t.icon} ${t.label}`]), ['mix', '✨ 모두 섞기']])
+             + row('카드 수', 'size', MEMORY_SIZES.map(s => [s.id, s.label]))
+             + row('인원', 'players', [[1, '🙂 혼자'], [2, '👫 둘이 번갈아']]);
+        const b = getPlayBest()[`memory-${playSetup.size}`];
+        best = playSetup.players === 1 && b ? `🏆 최고 기록: ${b.value}번 만에 성공 ${'⭐'.repeat(b.stars)}` : '';
+      } else {
+        html = row('주제', 'topic', [['all', '✨ 모두 섞기'], ...WHO_TOPICS.map(t => [t.id, `${t.icon} ${t.label}`])]);
+        const b = getPlayBest()[`whoami-${playSetup.topic}`];
+        best = b ? `🏆 최고 기록: 별 ${b.value}개 ${'⭐'.repeat(b.stars)}` : '';
+      }
+      section.innerHTML = html + `<p class="play-best">${best}</p>`;
+      section.querySelectorAll('.play-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const { key, value } = chip.dataset;
+          playSetup[key] = key === 'players' ? Number(value) : value;
+          renderPlaySetup();
+          section.querySelector(`.play-chip[data-key="${key}"][data-value="${value}"]`).focus();
+        });
+      });
+    }
+
+    /* ── 그림 짝 맞추기 ── */
+    let memoryState = null;
+
+    function initMemory() {
+      const size = MEMORY_SIZES.find(s => s.id === playSetup.size);
+      const mix  = playSetup.theme === 'mix';
+      const theme = MEMORY_THEMES.find(t => t.id === playSetup.theme);
+      const pool = mix ? MEMORY_THEMES.flatMap(t => t.cards) : theme.cards;
+      const picks = shuffle(pool).slice(0, size.pairs);
+
+      memoryState = {
+        size,
+        cards:   shuffle([...picks, ...picks]).map(([name, svg]) => ({ name, svg, matched: false })),
+        open:    [],      // 지금 뒤집혀 있는 카드 번호 (최대 2)
+        tries:   0,       // 두 장을 뒤집은 횟수
+        turn:    0,       // 둘이 할 때 차례 (0 | 1)
+        scores:  [0, 0],
+        locked:  false,   // 틀린 카드를 보여 주는 동안 입력 막기
+      };
+
+      document.getElementById('mem-title').textContent =
+        `🃏 ${mix ? '모두 섞기' : theme.label} · ${size.label}`;
+      const board = document.getElementById('mem-board');
+      board.style.setProperty('--cols', size.cols);
+      board.style.setProperty('--rows', size.rows);
+      board.innerHTML = memoryState.cards.map((_, i) => `
+        <button class="mem-card" data-index="${i}" aria-label="${i + 1}번 카드, 뒤집혀 있어요">
+          <span class="mem-inner">
+            <span class="mem-face mem-back" aria-hidden="true">★</span>
+            <span class="mem-face mem-front"></span>
+          </span>
+        </button>`).join('');
+      board.querySelectorAll('.mem-card').forEach((el, i) => el.addEventListener('click', () => flipCard(i)));
+      updateMemoryInfo();
+      speakText(playSetup.players === 2
+        ? '같은 그림 두 장을 찾아보세요. 토끼부터 시작해요!'
+        : '같은 그림 두 장을 찾아보세요!');
+    }
+
+    function updateMemoryInfo() {
+      const { cards, tries, turn, scores } = memoryState;
+      const found = cards.filter(c => c.matched).length / 2;
+      document.getElementById('mem-info').innerHTML = playSetup.players === 2
+        ? MEMORY_PLAYERS.map((p, i) => `<span class="play-pill${i === turn ? ' turn' : ''}">${p} ${scores[i]}쌍${i === turn ? ' ◀ 차례' : ''}</span>`).join('')
+        : `<span class="play-pill">찾은 짝 ${found} / ${cards.length / 2}</span><span class="play-pill">뒤집은 횟수 ${tries}번</span>`;
+    }
+
+    // 뒷면일 때는 그림을 넣지 않고, 뒤집을 때만 그림과 이름을 채움
+    function setCardFace(index, opened) {
+      const card = memoryState.cards[index];
+      const el   = document.querySelector(`.mem-card[data-index="${index}"]`);
+      el.classList.toggle('open', opened);
+      el.classList.toggle('matched', card.matched);
+      el.setAttribute('aria-label', opened
+        ? `${index + 1}번 카드, ${card.name}${card.matched ? ', 짝을 찾았어요' : ''}`
+        : `${index + 1}번 카드, 뒤집혀 있어요`);
+      if (opened) {
+        el.querySelector('.mem-front').innerHTML =
+          `<svg viewBox="0 0 100 100" aria-hidden="true">${card.svg}</svg><span class="mem-name">${card.name}</span>`;
+      }
+    }
+
+    function flipCard(index) {
+      const st   = memoryState;
+      const card = st.cards[index];
+      if (st.locked || card.matched || st.open.includes(index)) return;
+
+      st.open.push(index);
+      setCardFace(index, true);
+      if (st.open.length < 2) return;
+
+      const [a, b] = st.open;
+      st.tries++;
+      if (st.cards[a].name === st.cards[b].name) {
+        st.cards[a].matched = st.cards[b].matched = true;
+        st.scores[st.turn]++;
+        st.open = [];
+        setCardFace(a, true);
+        setCardFace(b, true);
+        vibrate(40);
+        updateMemoryInfo();
+        const done = st.cards.every(c => c.matched);
+        // '짝을'은 Windows 음성에서 '작을'처럼 들려 읽는 말에는 쓰지 않음
+        speakText(`${card.name}! 같은 그림을 찾았어요.${!done && playSetup.players === 2 ? ' 한 번 더 하세요.' : ''}`);
+        if (done) {
+          st.locked = true;
+          playTimer = setTimeout(finishMemory, 1800);
+        }
+      } else {
+        st.locked = true;
+        updateMemoryInfo();
+        playTimer = setTimeout(() => {
+          setCardFace(a, false);
+          setCardFace(b, false);
+          st.open   = [];
+          st.locked = false;
+          if (playSetup.players === 2) {
+            st.turn = 1 - st.turn;
+            speakText(`${st.turn === 0 ? '토끼' : '곰'} 차례예요.`);
+          }
+          updateMemoryInfo();
+        }, 1300);
+      }
+    }
+
+    function finishMemory() {
+      const { size, tries, scores } = memoryState;
+      if (playSetup.players === 2) {
+        const [a, b] = scores;
+        const title = a === b ? '둘 다 잘했어요! 비겼어요' : `${MEMORY_PLAYERS[a > b ? 0 : 1]} 이겼어요!`;
+        showPlayResult({ stars: 3, title, desc: `${MEMORY_PLAYERS[0]} ${a}쌍 · ${MEMORY_PLAYERS[1]} ${b}쌍`, isBest: false });
+        return;
+      }
+      const stars  = tries <= size.pairs * 2 ? 3 : tries <= size.pairs * 3 ? 2 : 1;
+      const isBest = savePlayBest(`memory-${size.id}`, stars, tries, true);
+      showPlayResult({ stars, title: '짝을 모두 찾았어요!', speech: '같은 그림을 모두 찾았어요!', desc: `${tries}번 만에 ${size.pairs}쌍을 찾았어요.`, isBest });
+    }
+
+    /* ── 나는 누구일까요? ── */
+    let whoState = null;
+
+    function initWhoami() {
+      const topics = playSetup.topic === 'all' ? WHO_TOPICS : WHO_TOPICS.filter(t => t.id === playSetup.topic);
+      const pool   = topics.flatMap(topic => topic.items.map(item => ({ topic, item })));
+      whoState = {
+        questions: shuffle(pool).slice(0, WHO_ROUND).map(({ topic, item }) => ({
+          item,
+          options: shuffle([item, ...shuffle(topic.items.filter(i => i !== item)).slice(0, WHO_OPTIONS - 1)]),
+        })),
+        index: 0, clues: 1, stars: 0, solved: false,
+      };
+      document.getElementById('who-title').textContent =
+        playSetup.topic === 'all' ? '✨ 모두 섞기' : `${topics[0].icon} ${topics[0].label}`;
+      renderWho();
+    }
+
+    // 힌트 1개 → 별 3개, 2개 → 별 2개, 3개 이상 → 별 1개
+    const whoStarsFor = clues => Math.max(1, 4 - clues);
+
+    function renderWho() {
+      const st = whoState;
+      const q  = st.questions[st.index];
+      st.clues  = 1;
+      st.solved = false;
+      const box = document.getElementById('who-options');
+      box.innerHTML = q.options.map(([name, img]) =>
+        `<button class="who-opt">${optionImageHtml(img)}<span class="who-name">${name}</span></button>`).join('');
+      box.querySelectorAll('.who-opt').forEach((el, i) => el.addEventListener('click', () => guessWho(i)));
+      setWhoMessage('힌트를 듣고 그림을 골라 보세요.');
+      updateWho();
+      speakClue();
+    }
+
+    function setWhoMessage(text, good) {
+      const el = document.getElementById('who-msg');
+      el.textContent = text;
+      el.classList.toggle('good', !!good);
+    }
+
+    function updateWho() {
+      const st = whoState;
+      const [, , ...clues] = st.questions[st.index].item;
+      document.getElementById('who-progress').textContent = `${st.index + 1} / ${st.questions.length}`;
+      document.getElementById('who-stars').textContent    = `⭐ ${st.stars}개`;
+      document.getElementById('who-clues').innerHTML = clues.map((c, i) => {
+        const opened = i < st.clues || st.solved;
+        const now    = !st.solved && i === st.clues - 1;
+        return `<li class="${opened ? (now ? 'now' : '') : 'closed'}"><span class="who-num">${i + 1}</span><span>${opened ? c : '아직 숨어 있는 힌트예요'}</span></li>`;
+      }).join('');
+      document.getElementById('who-replay').disabled = st.solved;
+      document.getElementById('who-more').disabled   = st.solved || st.clues >= clues.length;
+      const next = document.getElementById('who-next');
+      next.style.display = st.solved ? '' : 'none';
+      next.textContent   = st.index + 1 < st.questions.length ? '다음 친구 →' : '별 세어 보기 →';
+    }
+
+    function speakClue(prefix = '') {
+      const st = whoState;
+      if (st.solved) return;
+      speakText(`${prefix}${st.questions[st.index].item[1 + st.clues]}${st.clues === 1 ? ' 나는 누구일까요?' : ''}`);
+    }
+
+    function openNextClue(prefix = '') {
+      const st = whoState;
+      if (st.solved || st.clues >= 4) return;
+      st.clues++;
+      updateWho();
+      speakClue(prefix);
+    }
+
+    function guessWho(i) {
+      const st = whoState;
+      if (st.solved) return;
+      const q       = st.questions[st.index];
+      const buttons = document.querySelectorAll('#who-options .who-opt');
+      if (q.options[i] !== q.item) {
+        buttons[i].classList.add('wrong');
+        buttons[i].disabled = true;
+        const more = st.clues < 4;
+        setWhoMessage(more ? '아쉬워요! 힌트를 하나 더 들어 보세요.' : '아쉬워요! 힌트를 다시 잘 들어 보세요.');
+        if (more) openNextClue('아쉬워요. 다음 힌트예요. ');
+        else      speakClue('아쉬워요. 다시 들어 보세요. ');
+        return;
+      }
+      const got  = whoStarsFor(st.clues);
+      const name = q.item[0];
+      st.solved  = true;
+      st.stars  += got;
+      buttons.forEach(b => { b.disabled = true; });
+      buttons[i].classList.add('right');
+      vibrate(40);
+      setWhoMessage(`정답이에요! 나는 ${name}${copulaFor(name)}. ${'⭐'.repeat(got)}`, true);
+      updateWho();
+      speakText(`정답이에요! 나는 ${name}${copulaFor(name)}.`);
+      document.getElementById('who-next').focus();
+    }
+
+    function nextWho() {
+      const st = whoState;
+      if (!st.solved) return;
+      if (st.index + 1 < st.questions.length) {
+        st.index++;
+        renderWho();
+        return;
+      }
+      const max    = st.questions.length * 3;
+      const stars  = st.stars >= max * 0.6 ? 3 : st.stars >= max * 0.4 ? 2 : 1;
+      const isBest = savePlayBest(`whoami-${playSetup.topic}`, stars, st.stars, false);
+      showPlayResult({ stars, title: '모두 맞혔어요!', desc: `별을 ${max}개 중에서 ${st.stars}개 모았어요.`, isBest });
+    }
+
+    /* ── 놀이 결과 ── */
+    function showPlayResult({ stars, title, desc, isBest, speech = title }) {
+      showScreen('play-result-screen');
+      const box = document.getElementById('play-stars');
+      box.setAttribute('role', 'img');
+      box.setAttribute('aria-label', `별 3개 중 ${stars}개`);
+      box.innerHTML = [1, 2, 3].map(n => `<span class="${n <= stars ? '' : 'off'}">⭐</span>`).join('');
+      document.getElementById('play-result-title').textContent = title;
+      document.getElementById('play-result-desc').textContent  = desc;
+      document.getElementById('play-newbest').textContent      = isBest ? '🏆 최고 기록이에요!' : '';
+      speakText(`${speech.replace(/[^가-힣\s!?.,0-9]/g, '').trim()} 정말 잘했어요!${isBest ? ' 최고 기록이에요!' : ''}`);
+    }
+
     function startGame() {
+      if (isPlayMode(gameState.mode)) {
+        if (isPcScreen()) showScreen(`${gameState.mode}-screen`);
+        return;
+      }
       showScreen('quiz-screen');
     }
 
@@ -10006,6 +10696,7 @@
     const STORAGE_STATS       = 'quiz_player_stats';
     const STORAGE_LEADERBOARD = 'quiz_leaderboard';
     const STORAGE_SEEN        = 'quiz_seen_questions';
+    const STORAGE_PLAY        = 'quiz_play_best';
     const HISTORY_MAX         = 100;
 
     /* ─────────────────────────────────────
@@ -10559,6 +11250,7 @@
         localStorage.removeItem(STORAGE_STATS);
         localStorage.removeItem(STORAGE_LEADERBOARD);
         localStorage.removeItem(STORAGE_SEEN);
+        localStorage.removeItem(STORAGE_PLAY);
       } catch (_) {}
       showScreen('home-screen');
     }

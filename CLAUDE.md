@@ -37,7 +37,7 @@ npm run test:ui             # Playwright UI 모드
 - `playwright.config.ts`: `webServer`가 `python -m http.server 8765`를 자동 기동(`reuseExistingServer: true`) — 별도 서버 실행 불필요. `baseURL`은 `http://localhost:8765`, 뷰포트는 모바일 크기(390×844) 고정.
 - 테스트 스위트 2벌 공존:
   - `tests/quiz.spec.ts` — 초기 작성된 단일 파일 스위트(10 TC)
-  - `tests/ai-generated/`(`01-home-screen.spec.ts` ~ `11-edge-cases.spec.ts`, 총 95 TC) — `specs/quiz-app-test-plan.md` 테스트 계획서를 기반으로 화면별로 분리 생성된 스위트. 신규 테스트는 이쪽에 추가. 계획서 10번 섹션(데이터 지속성)은 별도 파일 없이 `09-dashboard-and-storage.spec.ts`에 합쳐져 있어 `10-*` 파일이 없음. 테스트 이름은 `TC-NN: ...` 형식.
+  - `tests/ai-generated/`(`01-home-screen.spec.ts` ~ `12-preschool-play.spec.ts`, 총 101 TC) — `specs/quiz-app-test-plan.md` 테스트 계획서를 기반으로 화면별로 분리 생성된 스위트. 신규 테스트는 이쪽에 추가. 계획서 10번 섹션(데이터 지속성)은 별도 파일 없이 `09-dashboard-and-storage.spec.ts`에 합쳐져 있어 `10-*` 파일이 없음. 테스트 이름은 `TC-NN: ...` 형식.
 - `tests/seed.spec.ts`: 테스트 계획서의 각 섹션이 `**Seed:**`로 참조하는 시드 테스트(홈 화면 로드 + localStorage 3종 키 삭제). 다른 spec 실행 전에 자동 실행되는 것이 아니므로, 격리는 각 spec의 `test.beforeEach`에서 `localStorage.removeItem('quiz_game_history' | 'quiz_player_stats' | 'quiz_leaderboard')` 3종을 반복해 확보함 — 새 spec도 동일 패턴 적용. `testDir: './tests'`라 전체 실행 시 seed도 1개 테스트로 함께 실행됨.
 - `.mcp.json`이 `playwright-test` MCP 서버(`npx playwright run-test-mcp-server`)를 등록 — `.claude/agents/`에 정의된 `playwright-test-planner`/`playwright-test-generator`/`playwright-test-healer` 에이전트가 이 서버를 통해 계획 수립·테스트 생성·실패 테스트 수정을 수행.
 - `playwright-report/`, `test-results/`, `test-report-*.html`, `teacher-report-*.html`, `index.backup.*.html`은 생성물로 `.gitignore` 대상.
@@ -47,8 +47,8 @@ npm run test:ui             # Playwright UI 모드
 ## 아키텍처
 
 ### 화면 전환 방식
-- 7개의 `<section class="screen">` 존재. `.visible` 클래스 유무로 표시/숨김 처리
-- `showScreen(screenId)` → `clearInterval(timerInterval)` + `stopSpeech()` → `.visible` 교체 → `init*()` 호출
+- 10개의 `<section class="screen">` 존재. `.visible` 클래스 유무로 표시/숨김 처리
+- `showScreen(screenId)` → `clearInterval(timerInterval)` + `clearTimeout(playTimer)` + `stopSpeech()` → `.visible` 교체 → `init*()` 호출
 - **timerInterval은 화면 전환·답안 제출 시 반드시 `clearInterval` 호출**
 
 ### 화면 목록 & 초기화 함수
@@ -62,6 +62,9 @@ npm run test:ui             # Playwright UI 모드
 | `#result-screen` | `initResult()` | 점수·등급·문항 분석 |
 | `#ranking-screen` | `initRanking()` | 리더보드 (기간·모드 탭 필터) |
 | `#dashboard-screen` | `initDashboard()` | 개인 통계 (게임 이력 기반) |
+| `#memory-screen` | `initMemory()` | 놀이: 그림 짝 맞추기 (미취학·PC 전용) |
+| `#whoami-screen` | `initWhoami()` | 놀이: 나는 누구일까요? (미취학·PC 전용) |
+| `#play-result-screen` | `showPlayResult()`가 직접 채움 | 놀이 결과 (별·최고 기록) |
 
 ### 전역 상태 (`gameState` 객체)
 
@@ -75,7 +78,7 @@ npm run test:ui             # Playwright UI 모드
   score,          // 누적 점수 (calculateScore() 합산)
   answers,        // [{ questionId, chosen, correct, breakdown }]
   playerName,     // 플레이어 이름
-  mode,           // 'all' | 'category' | 'speed'
+  mode,           // 'all' | 'category' | 'speed' | 'memory' | 'whoami' (뒤 2개는 놀이)
   combo,          // 현재 연속 정답 수
   maxCombo,       // 최대 콤보
   hintUsed,       // 현재 문제 힌트 사용 여부
@@ -109,6 +112,16 @@ npm run test:ui             # Playwright UI 모드
 - `shuffleOptions(q)`: 보기·보기 이미지·정답 번호를 함께 섞은 **사본**을 반환 (`QUESTIONS` 원본은 그대로). 따라서 해설·힌트에 '1번 보기'처럼 위치를 적으면 안 됨.
 - 16개 카테고리 모두 40문제. 새 카테고리는 20문제 이하면 전부 출제되고, 그보다 많으면 20문제씩 골라 냄.
 
+### 미취학 놀이 (PC 전용)
+
+- `PLAY_MODES`(짝 맞추기 `memory`, 나는 누구일까요? `whoami`)는 미취학 프로필의 모드 카드에만 추가됨. `.play-card`·`#play-section`은 `min-width: 1024px`에서만 보이고, `startGame()`도 `isPcScreen()`으로 한 번 더 막음.
+- 설정은 `playSetup`(theme·size·players·topic)에 유지, `renderPlaySetup()`이 모드 선택 화면에 표시.
+- 퀴즈 이력·통계·순위에 저장하지 않음. 최고 기록만 `savePlayBest()`로 `STORAGE_PLAY`에 저장(둘이 하는 짝 맞추기는 저장 안 함).
+- 짝 맞추기: `memoryState`, `MEMORY_THEMES`(주제 4개 × 그림 8종), `MEMORY_SIZES`. 뒷면 카드에는 그림을 DOM에 넣지 않음. 별: 시도 횟수가 짝 수의 2배 이하 3개, 3배 이하 2개, 그 외 1개.
+- 읽어 주는 말에는 '짝'을 쓰지 않음 (Windows 음성 Heami에서 '작'처럼 들림) — '같은 그림을 찾았어요'로 읽음. 화면 글자는 '짝' 그대로.
+- 나는 누구일까요?: `whoState`, `WHO_TOPICS`(`[이름, 이미지, 힌트 4개]`, 어려운 힌트 → 쉬운 힌트). 보기 8개는 같은 주제에서 뽑음. 틀리면 다음 힌트가 자동으로 열리고, 힌트 1개 3별·2개 2별·3개 이상 1별. 마지막 힌트로는 반드시 하나로 정해져야 하고 힌트에 이름이 들어가면 안 됨.
+- **카드 그림은 저작권 때문에 모두 새로 그린 SVG**: 토토로·뽀로로는 캐릭터를 그리지 않고 소재(도토리·눈사람 등)만, 피터팬·인어공주는 원작 동화를 바탕으로 디즈니와 다른 모습(나뭇잎 옷, 금발·청록 꼬리)으로 그림. 새 그림도 이 원칙을 지키고, 사용자에게 먼저 보여 확인받을 것.
+
 ### 점수 계산 (`calculateScore`)
 
 시그니처: `calculateScore(isCorrect, difficulty, timeSpent, hintUsed, currentCombo)`
@@ -134,7 +147,7 @@ npm run test:ui             # Playwright UI 모드
 
 ### localStorage 구조
 
-4개의 키로 분리 관리. **`quizRanking`(구 키)는 마이그레이션 IIFE로 자동 변환 후 삭제됨.**
+5개의 키로 분리 관리. **`quizRanking`(구 키)는 마이그레이션 IIFE로 자동 변환 후 삭제됨.**
 
 | 상수 | 키 | 내용 | 상한 |
 |---|---|---|---|
@@ -142,6 +155,7 @@ npm run test:ui             # Playwright UI 모드
 | `STORAGE_STATS` | `quiz_player_stats` | 플레이어 누적 통계 | 1개 객체 |
 | `STORAGE_LEADERBOARD` | `quiz_leaderboard` | 점수 순위표 | 50건 |
 | `STORAGE_SEEN` | `quiz_seen_questions` | 미취학 문제별 마지막으로 푼 시각 `{ id: ms }` | 문제 수만큼 |
+| `STORAGE_PLAY` | `quiz_play_best` | 놀이 최고 기록 `{ 'memory-easy': { stars, value }, 'whoami-sea': … }` | 놀이 설정 수만큼 |
 
 **저장 진입점** (2단계):
 - 결과 화면 진입 시 `initResult()` → `buildGameData()` → `saveGameResult(gameData, '')`로 **이력·통계 자동 저장** (닉네임 등록과 무관). `lastSavedGameStart`(= `gameState.gameStartTime`)로 같은 판 중복 저장 방지.
@@ -154,7 +168,7 @@ npm run test:ui             # Playwright UI 모드
 
 **데이터 초기화**:
 - `clearRanking()` — 리더보드만 삭제 (`STORAGE_LEADERBOARD`)
-- `clearAllData()` — 이력·통계·리더보드·푼 문제 기록 전체 삭제 후 홈 화면 전환 (대시보드 화면에서만 노출)
+- `clearAllData()` — 이력·통계·리더보드·푼 문제·놀이 기록 전체 삭제 후 홈 화면 전환 (대시보드 화면에서만 노출)
 
 ### TTS (미취학아동 전용)
 
