@@ -157,16 +157,16 @@ test.describe('모드 및 카테고리 선택 화면 (Mode & Category Selection 
     // 1. 미취학아동 프로필로 모드 선택 화면에서 '카테고리별'을 선택한다
     await page.getByText('🗂️ 카테고리별 분야 선택').click();
 
-    // expect: 과학(40 중 20), 지리(40 중 20), 일반상식(40 중 20), 이웃집 토토로(40 중 20), 생물(20), 디저트(20), 공룡(20), 탈것(20), 우리 몸(20), 안전(20), 직업(20), 계절과 날씨(20), 뽀로로(20), 바다 생물(20), 피터팬(20), 인어공주(20) 총 16개 카테고리가 표시된다
+    // expect: 과학(40 중 20), 지리(40 중 20), 일반상식(40 중 20), 이웃집 토토로(40 중 20), 생물(40 중 20), 디저트(40 중 20), 공룡(40 중 20), 탈것(40 중 20), 우리 몸(20), 안전(20), 직업(20), 계절과 날씨(20), 뽀로로(20), 바다 생물(20), 피터팬(20), 인어공주(20) 총 16개 카테고리가 표시된다
     await expect(page.locator('#cat-section .cat-card')).toHaveCount(16);
     await expect(page.getByText('🔬 과학 40문제 중 20')).toBeVisible();
     await expect(page.getByText('🌍 지리 40문제 중 20')).toBeVisible();
     await expect(page.getByText('💡 일반상식 40문제 중 20')).toBeVisible();
     await expect(page.getByText('🌳 이웃집 토토로 40문제 중 20')).toBeVisible();
-    await expect(page.getByText('🐞 생물 20문제')).toBeVisible();
-    await expect(page.getByText('🍰 디저트 20문제')).toBeVisible();
-    await expect(page.getByText('🦖 공룡 20문제')).toBeVisible();
-    await expect(page.getByText('🚗 탈것 20문제')).toBeVisible();
+    await expect(page.getByText('🐞 생물 40문제 중 20')).toBeVisible();
+    await expect(page.getByText('🍰 디저트 40문제 중 20')).toBeVisible();
+    await expect(page.getByText('🦖 공룡 40문제 중 20')).toBeVisible();
+    await expect(page.getByText('🚗 탈것 40문제 중 20')).toBeVisible();
     await expect(page.getByText('💪 우리 몸 20문제')).toBeVisible();
     await expect(page.getByText('🚦 안전 20문제')).toBeVisible();
     await expect(page.getByText('👷 직업 20문제')).toBeVisible();
@@ -188,6 +188,8 @@ test.describe('모드 및 카테고리 선택 화면 (Mode & Category Selection 
   });
 
   test('TC-86: 미취학아동 카테고리별 모드 - 생물·디저트·공룡·탈것·우리 몸·안전·직업·계절과 날씨·뽀로로·바다 생물·피터팬·인어공주 카테고리', async ({ page }) => {
+    // 40문제로 늘린 카테고리의 추가 문제 시작 번호 (20문제씩)
+    const EXTRA: Record<string, number> = { living: 401, dessert: 421, dinosaur: 441, vehicle: 461 };
     for (const [cat, range] of [['living', [51, 70]], ['dessert', [71, 90]], ['dinosaur', [91, 110]], ['vehicle', [111, 130]], ['body', [131, 150]], ['safety', [151, 170]], ['job', [171, 190]], ['weather', [191, 210]], ['pororo', [211, 230]], ['sea', [231, 250]], ['peterpan', [291, 310]], ['mermaid', [311, 330]]] as const) {
       await page.goto('/');
       await navigateToModeScreen(page, 'preschool');
@@ -203,7 +205,8 @@ test.describe('모드 및 카테고리 선택 화면 (Mode & Category Selection 
       expect(ids).toHaveLength(20);
       expect(ids.every(id => {
         const n = Number(id.slice(3));
-        return id.startsWith('PS-') && n >= range[0] && n <= range[1];
+        const extra = EXTRA[cat] ?? Infinity;
+        return id.startsWith('PS-') && ((n >= range[0] && n <= range[1]) || (n >= extra && n < extra + 20));
       })).toBe(true);
     }
   });

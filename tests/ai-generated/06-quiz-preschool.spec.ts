@@ -133,11 +133,11 @@ test.describe('미취학아동 프로필 퀴즈 (Preschool Profile Quiz)', () =>
     // expect: 이미지는 aria-hidden이라 버튼의 접근성 이름(보기 글자)에 섞이지 않는다
     await expect(buttons.first().locator('.opt-img')).toHaveAttribute('aria-hidden', 'true');
 
-    // expect: 미취학 400문제 모두 보기 수와 같은 4개의 이미지를 가지고 있다
+    // expect: 미취학 480문제 모두 보기 수와 같은 4개의 이미지를 가지고 있다
     const counts: number[] = await page.evaluate(() =>
       eval('QUESTIONS').filter((q: any) => q.profile === 'preschool')
         .map((q: any) => (q.optionImages || []).filter((x: string) => x).length));
-    expect(counts).toHaveLength(400);
+    expect(counts).toHaveLength(480);
     expect(counts.every(n => n === 4)).toBe(true);
   });
 
@@ -151,6 +151,9 @@ test.describe('미취학아동 프로필 퀴즈 (Preschool Profile Quiz)', () =>
     await page.locator('.cat-card[data-id="dinosaur"]').click();
     await page.getByRole('button', { name: '▶ 시작하기' }).click();
 
+    // 공룡 이름을 고르는 문제로 이동 (공룡 상식 문제는 이모지 보기라서 제외)
+    await page.evaluate(() => eval("gameState.questions[0] = QUESTIONS.find(q => q.id === 'PS-091'); renderQuestion(0)"));
+
     // expect: 4개 보기 모두 이모지 대신 SVG 그림이 표시된다
     const imgs = page.locator('#quiz-options .opt-btn .opt-img');
     await expect(imgs).toHaveCount(4);
@@ -159,10 +162,10 @@ test.describe('미취학아동 프로필 퀴즈 (Preschool Profile Quiz)', () =>
       await expect(imgs.nth(i).locator('svg')).toBeVisible();
     }
 
-    // expect: 공룡 20문제의 보기 이미지 80개가 모두 등록된 그림(OPTION_SVGS)을 가리킨다
+    // expect: 공룡 이름이 보기인 문제는 보기 이미지가 모두 등록된 그림(OPTION_SVGS)을 가리킨다
     const missing: string[] = await page.evaluate(() => {
       const svgs = eval('OPTION_SVGS');
-      return eval('QUESTIONS').filter((q: any) => q.category === 'dinosaur')
+      return eval('QUESTIONS').filter((q: any) => q.category === 'dinosaur' && (/(사우루스|케라톱스)/.test(q.options.join()) || q.optionImages.some((x: string) => x.startsWith('svg:'))))
         .flatMap((q: any) => q.optionImages.filter((x: string) => !x.startsWith('svg:') || !svgs[x.slice(4)]).map((x: string) => q.id + ' ' + x));
     });
     expect(missing).toEqual([]);

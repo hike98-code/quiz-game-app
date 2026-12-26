@@ -88,7 +88,7 @@ npm run test:ui             # Playwright UI 모드
 
 | 프로필 id | 대상 | 문제 풀 | 특이사항 |
 |---|---|---|---|
-| `preschool` | 미취학아동 (7세 이하) | PS-001~400 (400문제: 일반 상식 PS-001~020 all easy + 이웃집 토토로 PS-021~050·391~400 + 생물 PS-051~070·디저트 PS-071~090·공룡 PS-091~110·탈것 PS-111~130·우리 몸 PS-131~150·안전 PS-151~170·직업 PS-171~190·계절과 날씨 PS-191~210·뽀로로 PS-211~230·바다 생물 PS-231~250 각 easy 15·medium 5 + 과학 PS-251~262·지리 PS-263~280·일반상식 PS-281~290 — 기본 문제와 합쳐 카테고리별 20문제, easy 15·medium 5 + 피터팬 PS-291~310·인어공주 PS-311~330 각 easy 15·medium 5 + 확대분(easy 5·medium 15): 과학 PS-331~350·지리 PS-351~370·일반상식 PS-371~390) | TTS 자동 재생, 보기 하이라이트, 보기 이미지, 문제 골라 내기·보기 섞기 |
+| `preschool` | 미취학아동 (7세 이하) | PS-001~480 (480문제: 일반 상식 PS-001~020 all easy + 이웃집 토토로 PS-021~050·391~400 + 생물 PS-051~070·디저트 PS-071~090·공룡 PS-091~110·탈것 PS-111~130·우리 몸 PS-131~150·안전 PS-151~170·직업 PS-171~190·계절과 날씨 PS-191~210·뽀로로 PS-211~230·바다 생물 PS-231~250 각 easy 15·medium 5 + 과학 PS-251~262·지리 PS-263~280·일반상식 PS-281~290 — 기본 문제와 합쳐 카테고리별 20문제, easy 15·medium 5 + 피터팬 PS-291~310·인어공주 PS-311~330 각 easy 15·medium 5 + 확대분(easy 5·medium 15): 과학 PS-331~350·지리 PS-351~370·일반상식 PS-371~390·생물 PS-401~420·디저트 PS-421~440·공룡 PS-441~460·탈것 PS-461~480) | TTS 자동 재생, 보기 하이라이트, 보기 이미지, 문제 골라 내기·보기 섞기 |
 | `elementary` | 초등학생 (8~13세) | EL-001~040 (40문제, 태권도 포함) | — |
 | `middle` | 중학생 (13~15세) | MS-001~020 (20문제) | — |
 | `general` | 일반/성인 | WH/SC/GE/GN (44문제, profile 필드 없음) | — |
@@ -107,7 +107,7 @@ npm run test:ui             # Playwright UI 모드
 - 한 판 문제 수는 `PRESCHOOL_ROUND`(전체 도전 40 / 카테고리별 20 / 스피드 20). 풀이 더 크면 카드에 '40문제 중 20', '40문제 랜덤'으로 표시.
 - `pickQuestions(pool, count)`: 안 푼 문제 → 푼 지 오래된 문제 순으로 고르고, 모두 푼 뒤에는 최근 문제를 1/4 섞음. 푼 시각은 `handleAnswer()`의 `markSeen()`이 기록.
 - `shuffleOptions(q)`: 보기·보기 이미지·정답 번호를 함께 섞은 **사본**을 반환 (`QUESTIONS` 원본은 그대로). 따라서 해설·힌트에 '1번 보기'처럼 위치를 적으면 안 됨.
-- 목표는 카테고리당 40문제. 진행 상황: 과학·지리·일반상식·토토로 완료, 나머지 12개는 20문제.
+- 목표는 카테고리당 40문제. 진행 상황: 과학·지리·일반상식·토토로·생물·디저트·공룡·탈것 완료, 나머지 8개는 20문제.
 
 ### 점수 계산 (`calculateScore`)
 
@@ -123,7 +123,7 @@ npm run test:ui             # Playwright UI 모드
 
 | 상수 | 설명 |
 |---|---|
-| `QUESTIONS` | 문제 배열 총 504개 (일반 44 + preschool 400 + elementary 40 + middle 20) |
+| `QUESTIONS` | 문제 배열 총 584개 (일반 44 + preschool 480 + elementary 40 + middle 20) |
 | `PREFIXES` | 선택지 접두어 배열 `['①','②','③','④']` |
 | `PROFILES` | 프로필 메타데이터 (4개) |
 | `CATEGORIES` | 카테고리 메타데이터 (18개: history·science·geo·general·taekwondo·totoro·living·dessert·dinosaur·vehicle·body·safety·job·weather·pororo·sea·peterpan·mermaid) |
@@ -231,7 +231,7 @@ npm run test:ui             # Playwright UI 모드
 - 토토로 캐릭터는 저작물이라 일반 아이콘으로 대체: 사츠키 👧 · 메이 🧒 · 칸타 👦 · 토토로 🐾
 - 뽀로로 캐릭터도 같은 이유로 일반 동물 이모지로만 표시: 뽀로로·패티 🐧 · 크롱 🦖 · 에디 🦊 · 루피 🦫 · 포비 🐻‍❄️ · 해리 🐦 · 로디 🤖 (뽀로로와 패티는 같은 보기에 함께 넣지 않음). 캐릭터 설정은 출처로 확인된 것만 출제(포비 낚시·해리 노래 등 미확인 설정은 제외)
 - 디즈니 캐릭터(피터팬 1953·인어공주 1989 애니메이션 기준)도 일반 이모지로만 표시: 피터팬 👦 · 웬디 👧 · 존 ☂️ · 마이클 👶 · 팅커벨 🧚 · 후크 선장 🏴‍☠️ · 스미 ⚓ / 에리얼 🧜‍♀️ · 플라운더 🐠 · 세바스찬 🦀 · 스커틀 🕊️ · 에릭 왕자 🤴 · 우르술라 🐙 · 트라이튼 왕 👑. 실사판 설정은 섞지 않고, 출처로 확인된 내용만 출제
-- 공룡 카테고리는 이모지 대신 직접 그린 SVG 그림 15종(`OPTION_SVGS`: trex·triceratops·stegosaurus·brachiosaurus·ankylosaurus·velociraptor·pteranodon·mosasaurus·spinosaurus·parasaurolophus·pachycephalosaurus·compsognathus·maiasaura·iguanodon·diplodocus)을 `'svg:trex'` 형식으로 사용. 새 공룡을 보기에 넣으려면 `OPTION_SVGS`에 같은 스타일(viewBox 0 0 120 80, 오른쪽을 보는 옆모습, 외곽선 #3b3b3b 2px)로 그림을 먼저 추가
+- 공룡 이름 보기는 이모지 대신 직접 그린 SVG 그림 15종(`OPTION_SVGS`: trex·triceratops·stegosaurus·brachiosaurus·ankylosaurus·velociraptor·pteranodon·mosasaurus·spinosaurus·parasaurolophus·pachycephalosaurus·compsognathus·maiasaura·iguanodon·diplodocus)을 `'svg:trex'` 형식으로 사용. 새 공룡을 보기에 넣으려면 `OPTION_SVGS`에 같은 스타일(viewBox 0 0 120 80, 오른쪽을 보는 옆모습, 외곽선 #3b3b3b 2px)로 그림을 먼저 추가
 - 전화번호 보기(119 등)는 숫자 문자열이 점 그림으로 그려지므로 키캡 이모지(`'1️⃣1️⃣9️⃣'`)로 적음
 - 행동을 고르는 문제(안전)는 정답 보기만 길어 보이지 않게 보기 글자 길이를 비슷하게 맞춤
 - 국기 이모지는 Windows에서 글자(KR 등)로 보이므로 사용하지 않음. 지리 문제의 나라·지역은 정해 둔 이모지로 통일: 대한민국 🐯 · 일본 🗾 · 미국 🗽 · 중국 🥟 · 프랑스 🥐 · 이집트 🐫 · 호주 🏄 · 서울 🏯 · 부산 🌉 · 대전 🚄 · 제주도 🌴 · 독도 🪨 · 이탈리아 🛵 · 네덜란드 🚲 · 몽골 🐎 · 영국 💂 · 아프리카 🥁
@@ -239,7 +239,7 @@ npm run test:ui             # Playwright UI 모드
 
 권장 난이도 비율: easy 30% / medium 50% / hard 20%  
 권장 정답 번호 분포: 각 번호(1~4번) 40% 미만, 0% 없도록 유지  
-현재 달성 현황: elementary(태권도 포함)·middle 각 번호 정확히 25%, preschool(400문제) 각 번호 25%
+현재 달성 현황: elementary(태권도 포함)·middle 각 번호 정확히 25%, preschool(480문제) 각 번호 25%
 
 ### 카테고리별 문제 현황
 
@@ -252,10 +252,10 @@ npm run test:ui             # Playwright UI 모드
 | 과학·지리·일반상식 (미취학) | `science`·`geo`·`general` | preschool (기본 PS-001~020 + 추가 PS-251~290·331~390) | 각 40문제 |
 | 태권도 | `taekwondo` | **elementary 전용** (EL-021~040) | 20문제 |
 | 이웃집 토토로 | `totoro` | **preschool 전용** (PS-021~050·391~400) | 40문제 |
-| 생물 | `living` | **preschool 전용** (PS-051~070, 동물 10·곤충 5·식물 5) | 20문제 |
-| 디저트 | `dessert` | **preschool 전용** (PS-071~090, 서양 디저트 + 한국 간식, 상품명 미사용) | 20문제 |
-| 공룡 | `dinosaur` | **preschool 전용** (PS-091~110, 익룡 프테라노돈·해양 파충류 모사사우루스 각 1 포함 — 해설에 '공룡은 아니에요' 안내) | 20문제 |
-| 탈것 | `vehicle` | **preschool 전용** (PS-111~130, 일하는 차·기차·하늘·물·바퀴 두 개 탈것) | 20문제 |
+| 생물 | `living` | **preschool 전용** (PS-051~070·401~420, 동물·곤충·식물) | 40문제 |
+| 디저트 | `dessert` | **preschool 전용** (PS-071~090·421~440, 서양 디저트 + 한국 간식·떡·음료·재료, 상품명 미사용) | 40문제 |
+| 공룡 | `dinosaur` | **preschool 전용** (PS-091~110·441~460, 확대분은 공룡 상식 10 + 공룡 이름 10, 익룡 프테라노돈·해양 파충류 모사사우루스 각 1 포함 — 해설에 '공룡은 아니에요' 안내) | 40문제 |
+| 탈것 | `vehicle` | **preschool 전용** (PS-111~130·461~480, 일하는 차·기차·하늘·물·바퀴 두 개 탈것, 자동차 부품·길) | 40문제 |
 | 우리 몸 | `body` | **preschool 전용** (PS-131~150, 감각·몸의 부분·눈물·땀·피 / medium: 심장·폐·뼈·뇌·근육) | 20문제 |
 | 안전 | `safety` | **preschool 전용** (PS-151~170, 상황 → 올바른 행동 고르기: 교통·119/112·화재·지진·낯선 사람·물놀이·전기·약) | 20문제 |
 | 직업 | `job` | **preschool 전용** (PS-171~190, 하는 일·도구·옷·장소로 직업 맞히기 — 이모지는 🧑‍⚕️ 같은 ZWJ 조합) | 20문제 |
