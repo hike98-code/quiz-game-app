@@ -134,12 +134,12 @@ test.describe('모드 및 카테고리 선택 화면 (Mode & Category Selection 
     await expect(page.locator('#cat-section').getByText('태권도')).not.toBeVisible();
   });
 
-  test('TC-16: 미취학아동 프로필 전체 도전 모드 (250문제 표시)', async ({ page }) => {
+  test('TC-16: 미취학아동 프로필 전체 도전 모드 (290문제 표시)', async ({ page }) => {
     // 1. 미취학아동 프로필로 모드 선택 화면에서 '전체 도전' 카드를 확인한다
     await navigateToModeScreen(page, 'preschool');
 
-    // expect: 전체 도전 카드에 '250문제 전부' 텍스트가 표시된다 (기본 20 + 이웃집 토토로 30 + 생물 20 + 디저트 20 + 공룡 20 + 탈것 20 + 우리 몸 20 + 안전 20 + 직업 20 + 계절과 날씨 20 + 뽀로로 20 + 바다 생물 20)
-    await expect(page.getByText('250문제 전부')).toBeVisible();
+    // expect: 전체 도전 카드에 '290문제 전부' 텍스트가 표시된다 (과학·지리·일반상식 60 + 이웃집 토토로 30 + 생물 20 + 디저트 20 + 공룡 20 + 탈것 20 + 우리 몸 20 + 안전 20 + 직업 20 + 계절과 날씨 20 + 뽀로로 20 + 바다 생물 20)
+    await expect(page.getByText('290문제 전부')).toBeVisible();
   });
 
   test('TC-17: 카테고리별 모드에서 카테고리 미선택 시 시작 불가', async ({ page }) => {
@@ -157,11 +157,11 @@ test.describe('모드 및 카테고리 선택 화면 (Mode & Category Selection 
     // 1. 미취학아동 프로필로 모드 선택 화면에서 '카테고리별'을 선택한다
     await page.getByText('🗂️ 카테고리별 분야 선택').click();
 
-    // expect: 과학(8), 지리(2), 일반상식(10), 이웃집 토토로(30), 생물(20), 디저트(20), 공룡(20), 탈것(20), 우리 몸(20), 안전(20), 직업(20), 계절과 날씨(20), 뽀로로(20), 바다 생물(20) 총 14개 카테고리가 표시된다
+    // expect: 과학(20), 지리(20), 일반상식(20), 이웃집 토토로(30), 생물(20), 디저트(20), 공룡(20), 탈것(20), 우리 몸(20), 안전(20), 직업(20), 계절과 날씨(20), 뽀로로(20), 바다 생물(20) 총 14개 카테고리가 표시된다
     await expect(page.locator('#cat-section .cat-card')).toHaveCount(14);
-    await expect(page.getByText('🔬 과학 8문제')).toBeVisible();
-    await expect(page.getByText('🌍 지리 2문제')).toBeVisible();
-    await expect(page.getByText('💡 일반상식 10문제')).toBeVisible();
+    await expect(page.getByText('🔬 과학 20문제')).toBeVisible();
+    await expect(page.getByText('🌍 지리 20문제')).toBeVisible();
+    await expect(page.getByText('💡 일반상식 20문제')).toBeVisible();
     await expect(page.getByText('🌳 이웃집 토토로 30문제')).toBeVisible();
     await expect(page.getByText('🐞 생물 20문제')).toBeVisible();
     await expect(page.getByText('🍰 디저트 20문제')).toBeVisible();
@@ -203,6 +203,28 @@ test.describe('모드 및 카테고리 선택 화면 (Mode & Category Selection 
         const n = Number(id.slice(3));
         return id.startsWith('PS-') && n >= range[0] && n <= range[1];
       })).toBe(true);
+    }
+  });
+
+  test('TC-93: 미취학아동 카테고리별 모드 - 과학·지리·일반상식 각 20문제', async ({ page }) => {
+    for (const cat of ['science', 'geo', 'general']) {
+      await page.goto('/');
+      await navigateToModeScreen(page, 'preschool');
+
+      // 1. 미취학아동 프로필로 '카테고리별'에서 해당 카테고리를 선택하고 시작한다
+      await page.getByText('🗂️ 카테고리별 분야 선택').click();
+      await page.locator(`.cat-card[data-id="${cat}"]`).click();
+      await page.getByRole('button', { name: '▶ 시작하기' }).click();
+
+      // expect: 진행 표시가 '1 / 20'으로 시작되고, 모두 해당 카테고리의 미취학 문제다
+      await expect(page.getByText('1 / 20')).toBeVisible();
+      const questions: { id: string; category: string; answer: number }[] = await page.evaluate(() =>
+        eval('gameState.questions').map((q: any) => ({ id: q.id, category: q.category, answer: q.answer })));
+      expect(new Set(questions.map(q => q.id)).size).toBe(20);
+      expect(questions.every(q => q.id.startsWith('PS-') && q.category === cat)).toBe(true);
+
+      // expect: 정답 위치가 ①~④ 각 5개로 고르다
+      expect([0, 1, 2, 3].map(n => questions.filter(q => q.answer === n).length)).toEqual([5, 5, 5, 5]);
     }
   });
 
