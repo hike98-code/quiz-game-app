@@ -69,7 +69,7 @@ npm run test:ui             # Playwright UI 모드
 {
   currentScreen,  // 현재 화면 id
   profile,        // 'preschool' | 'elementary' | 'middle' | 'general' | null
-  category,       // 선택된 카테고리 id ('all' | 'history' | 'science' | 'geo' | 'general' | 'taekwondo' | 'totoro' | 'living' | 'dessert' | 'dinosaur' | 'vehicle' | 'body' | 'safety' | 'job' | 'weather' | 'pororo' | 'sea' | null)
+  category,       // 선택된 카테고리 id ('all' | 'history' | 'science' | 'geo' | 'general' | 'taekwondo' | 'totoro' | 'living' | 'dessert' | 'dinosaur' | 'vehicle' | 'body' | 'safety' | 'job' | 'weather' | 'pororo' | 'sea' | 'peterpan' | 'mermaid' | null)
   questions,      // 현재 게임 문제 배열 (셔플된 풀의 부분집합)
   currentIndex,   // 현재 문제 인덱스
   score,          // 누적 점수 (calculateScore() 합산)
@@ -88,7 +88,7 @@ npm run test:ui             # Playwright UI 모드
 
 | 프로필 id | 대상 | 문제 풀 | 특이사항 |
 |---|---|---|---|
-| `preschool` | 미취학아동 (7세 이하) | PS-001~290 (290문제: 일반 상식 PS-001~020 all easy + 이웃집 토토로 PS-021~050 easy 20·medium 10 + 생물 PS-051~070·디저트 PS-071~090·공룡 PS-091~110·탈것 PS-111~130·우리 몸 PS-131~150·안전 PS-151~170·직업 PS-171~190·계절과 날씨 PS-191~210·뽀로로 PS-211~230·바다 생물 PS-231~250 각 easy 15·medium 5 + 과학 PS-251~262·지리 PS-263~280·일반상식 PS-281~290 — 기본 문제와 합쳐 카테고리별 20문제, easy 15·medium 5) | TTS 자동 재생, 보기 하이라이트, 보기 이미지 |
+| `preschool` | 미취학아동 (7세 이하) | PS-001~330 (320문제, PS-041~050은 결번: 일반 상식 PS-001~020 all easy + 이웃집 토토로 PS-021~040 easy 15·medium 5 + 생물 PS-051~070·디저트 PS-071~090·공룡 PS-091~110·탈것 PS-111~130·우리 몸 PS-131~150·안전 PS-151~170·직업 PS-171~190·계절과 날씨 PS-191~210·뽀로로 PS-211~230·바다 생물 PS-231~250 각 easy 15·medium 5 + 과학 PS-251~262·지리 PS-263~280·일반상식 PS-281~290 — 기본 문제와 합쳐 카테고리별 20문제, easy 15·medium 5 + 피터팬 PS-291~310·인어공주 PS-311~330 각 easy 15·medium 5) | TTS 자동 재생, 보기 하이라이트, 보기 이미지 |
 | `elementary` | 초등학생 (8~13세) | EL-001~040 (40문제, 태권도 포함) | — |
 | `middle` | 중학생 (13~15세) | MS-001~020 (20문제) | — |
 | `general` | 일반/성인 | WH/SC/GE/GN (44문제, profile 필드 없음) | — |
@@ -117,10 +117,10 @@ npm run test:ui             # Playwright UI 모드
 
 | 상수 | 설명 |
 |---|---|
-| `QUESTIONS` | 문제 배열 총 394개 (일반 44 + preschool 290 + elementary 40 + middle 20) |
+| `QUESTIONS` | 문제 배열 총 424개 (일반 44 + preschool 320 + elementary 40 + middle 20) |
 | `PREFIXES` | 선택지 접두어 배열 `['①','②','③','④']` |
 | `PROFILES` | 프로필 메타데이터 (4개) |
-| `CATEGORIES` | 카테고리 메타데이터 (16개: history·science·geo·general·taekwondo·totoro·living·dessert·dinosaur·vehicle·body·safety·job·weather·pororo·sea) |
+| `CATEGORIES` | 카테고리 메타데이터 (18개: history·science·geo·general·taekwondo·totoro·living·dessert·dinosaur·vehicle·body·safety·job·weather·pororo·sea·peterpan·mermaid) |
 | `MODES` | 게임 모드 메타데이터 (3개) |
 | `SCORE_CONFIG` | 점수 계산 파라미터 |
 | `GRADE_TABLE` | 등급 기준표 (40문제 환산 기준: S≥600, A≥400, B≥250, C≥100, D<100) |
@@ -175,8 +175,8 @@ npm run test:ui             # Playwright UI 모드
 
 - 모든 색상은 `:root`의 CSS Variables 사용 (`--color-primary`, `--color-accent` 등)
 - 반응형 기준점: `max-width: 480px`
-- PC 배치(`min-width: 1024px`, 모든 프로필): 카테고리 화면은 한 줄에 최대 7개(`--cat-cols`, `initCategory()`가 카드 수로 설정), 퀴즈 화면은 왼쪽 문제·힌트·해설 / 오른쪽 보기 2단 grid로 스크롤 없이 한 화면에 표시 (TC-91·TC-92). 세로 700px 이하는 여백만 추가로 줄임
-- 미취학 카테고리는 14개(2줄) 기준이라 15개 이상이면 3줄이 되므로 열 수를 다시 확인. `#quiz-screen`의 `display: grid`는 반드시 `.visible`에 지정 (아니면 숨겨진 화면이 노출됨)
+- PC 배치(`min-width: 1024px`, 모든 프로필): 카테고리 화면은 최대 두 줄, 14개까지는 한 줄에 7개(`--cat-cols`, `initCategory()`가 카드 수로 설정), 퀴즈 화면은 왼쪽 문제·힌트·해설 / 오른쪽 보기 2단 grid로 스크롤 없이 한 화면에 표시 (TC-91·TC-92). 세로 700px 이하는 여백만 추가로 줄임
+- 미취학 카테고리는 16개(8개씩 2줄). 15개 이상이면 열 수가 자동으로 늘어 두 줄을 유지하는데, 17개 이상이면 9열이 되어 폭 1024px에서 카테고리 이름이 잘릴 수 있으므로 다시 확인. `#quiz-screen`의 `display: grid`는 반드시 `.visible`에 지정 (아니면 숨겨진 화면이 노출됨)
 - 폰트: `Noto Sans KR` (Google Fonts CDN)
 - 애니메이션 바차트: `data-target` 속성 + double `requestAnimationFrame` 패턴 사용
 
@@ -207,7 +207,7 @@ npm run test:ui             # Playwright UI 모드
 {
   id: 'XX-NNN',          // 일반: WH/SC/GE/GN + 3자리 번호 / 프로필: PS/EL/MS + 3자리 번호
   profile: '...',        // 프로필 문제만 명시 ('preschool'|'elementary'|'middle'). 일반 문제는 생략.
-  category: '...',       // 'history' | 'science' | 'geo' | 'general' | 'taekwondo' | 'totoro' | 'living' | 'dessert' | 'dinosaur' | 'vehicle' | 'body' | 'safety' | 'job' | 'weather' | 'pororo' | 'sea'
+  category: '...',       // 'history' | 'science' | 'geo' | 'general' | 'taekwondo' | 'totoro' | 'living' | 'dessert' | 'dinosaur' | 'vehicle' | 'body' | 'safety' | 'job' | 'weather' | 'pororo' | 'sea' | 'peterpan' | 'mermaid'
   difficulty: '...',     // 'easy' | 'medium' | 'hard'
   question: '...',
   options: ['...', '...', '...', '...'],  // 반드시 4개
@@ -223,6 +223,7 @@ npm run test:ui             # Playwright UI 모드
 - 보기 글자 내용만 그림으로 옮기고, 문제의 정답 대상을 그리지 않음 (예: '강아지는 어떻게 짖을까요?'의 소리 보기는 동물 대신 모두 🔊)
 - 토토로 캐릭터는 저작물이라 일반 아이콘으로 대체: 사츠키 👧 · 메이 🧒 · 칸타 👦 · 토토로 🐾
 - 뽀로로 캐릭터도 같은 이유로 일반 동물 이모지로만 표시: 뽀로로·패티 🐧 · 크롱 🦖 · 에디 🦊 · 루피 🦫 · 포비 🐻‍❄️ · 해리 🐦 · 로디 🤖 (뽀로로와 패티는 같은 보기에 함께 넣지 않음). 캐릭터 설정은 출처로 확인된 것만 출제(포비 낚시·해리 노래 등 미확인 설정은 제외)
+- 디즈니 캐릭터(피터팬 1953·인어공주 1989 애니메이션 기준)도 일반 이모지로만 표시: 피터팬 👦 · 웬디 👧 · 존 ☂️ · 마이클 👶 · 팅커벨 🧚 · 후크 선장 🏴‍☠️ · 스미 ⚓ / 에리얼 🧜‍♀️ · 플라운더 🐠 · 세바스찬 🦀 · 스커틀 🕊️ · 에릭 왕자 🤴 · 우르술라 🐙 · 트라이튼 왕 👑. 실사판 설정은 섞지 않고, 출처로 확인된 내용만 출제
 - 공룡 카테고리는 이모지 대신 직접 그린 SVG 그림 15종(`OPTION_SVGS`: trex·triceratops·stegosaurus·brachiosaurus·ankylosaurus·velociraptor·pteranodon·mosasaurus·spinosaurus·parasaurolophus·pachycephalosaurus·compsognathus·maiasaura·iguanodon·diplodocus)을 `'svg:trex'` 형식으로 사용. 새 공룡을 보기에 넣으려면 `OPTION_SVGS`에 같은 스타일(viewBox 0 0 120 80, 오른쪽을 보는 옆모습, 외곽선 #3b3b3b 2px)로 그림을 먼저 추가
 - 전화번호 보기(119 등)는 숫자 문자열이 점 그림으로 그려지므로 키캡 이모지(`'1️⃣1️⃣9️⃣'`)로 적음
 - 행동을 고르는 문제(안전)는 정답 보기만 길어 보이지 않게 보기 글자 길이를 비슷하게 맞춤
@@ -231,7 +232,7 @@ npm run test:ui             # Playwright UI 모드
 
 권장 난이도 비율: easy 30% / medium 50% / hard 20%  
 권장 정답 번호 분포: 각 번호(1~4번) 40% 미만, 0% 없도록 유지  
-현재 달성 현황: elementary(태권도 포함)·middle 각 번호 정확히 25%, preschool(290문제) 각 번호 25%
+현재 달성 현황: elementary(태권도 포함)·middle 각 번호 정확히 25%, preschool(320문제) 각 번호 25%
 
 ### 카테고리별 문제 현황
 
@@ -243,7 +244,7 @@ npm run test:ui             # Playwright UI 모드
 | 일반상식 | `general` | general + elementary + middle | — |
 | 과학·지리·일반상식 (미취학) | `science`·`geo`·`general` | preschool (기본 PS-001~020 + 추가 PS-251~290) | 각 20문제 |
 | 태권도 | `taekwondo` | **elementary 전용** (EL-021~040) | 20문제 |
-| 이웃집 토토로 | `totoro` | **preschool 전용** (PS-021~050) | 30문제 |
+| 이웃집 토토로 | `totoro` | **preschool 전용** (PS-021~040) | 20문제 |
 | 생물 | `living` | **preschool 전용** (PS-051~070, 동물 10·곤충 5·식물 5) | 20문제 |
 | 디저트 | `dessert` | **preschool 전용** (PS-071~090, 서양 디저트 + 한국 간식, 상품명 미사용) | 20문제 |
 | 공룡 | `dinosaur` | **preschool 전용** (PS-091~110, 익룡 프테라노돈·해양 파충류 모사사우루스 각 1 포함 — 해설에 '공룡은 아니에요' 안내) | 20문제 |
@@ -254,5 +255,7 @@ npm run test:ui             # Playwright UI 모드
 | 계절과 날씨 | `weather` | **preschool 전용** (PS-191~210, 사계절·날씨 현상·계절 생활. 기본 문제의 무지개(PS-004)·눈(PS-008)과 겹치지 않게 출제) | 20문제 |
 | 뽀로로 | `pororo` | **preschool 전용** (PS-211~230, 캐릭터 특징·동물·색·설정. 이미지는 일반 동물 이모지) | 20문제 |
 | 바다 생물 | `sea` | **preschool 전용** (PS-231~250, 생물 카테고리의 고래·문어 정답과 겹치지 않게 출제) | 20문제 |
+| 피터팬 | `peterpan` | **preschool 전용** (PS-291~310, 1953년 디즈니 애니메이션) | 20문제 |
+| 인어공주 | `mermaid` | **preschool 전용** (PS-311~330, 1989년 디즈니 애니메이션) | 20문제 |
 
 `CATEGORIES`에 없는 카테고리 카드는 `initCategory()`에서 자동 숨김 (`count === 0` 조건). 새 카테고리 추가 시 반드시 `CATEGORIES`에 등록해야 결과 분석 화면(`renderAnalysis`)에서 표시됨.

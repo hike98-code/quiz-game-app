@@ -134,12 +134,12 @@ test.describe('모드 및 카테고리 선택 화면 (Mode & Category Selection 
     await expect(page.locator('#cat-section').getByText('태권도')).not.toBeVisible();
   });
 
-  test('TC-16: 미취학아동 프로필 전체 도전 모드 (290문제 표시)', async ({ page }) => {
+  test('TC-16: 미취학아동 프로필 전체 도전 모드 (320문제 표시)', async ({ page }) => {
     // 1. 미취학아동 프로필로 모드 선택 화면에서 '전체 도전' 카드를 확인한다
     await navigateToModeScreen(page, 'preschool');
 
-    // expect: 전체 도전 카드에 '290문제 전부' 텍스트가 표시된다 (과학·지리·일반상식 60 + 이웃집 토토로 30 + 생물 20 + 디저트 20 + 공룡 20 + 탈것 20 + 우리 몸 20 + 안전 20 + 직업 20 + 계절과 날씨 20 + 뽀로로 20 + 바다 생물 20)
-    await expect(page.getByText('290문제 전부')).toBeVisible();
+    // expect: 전체 도전 카드에 '320문제 전부' 텍스트가 표시된다 (과학·지리·일반상식 60 + 이웃집 토토로 20 + 생물 20 + 디저트 20 + 공룡 20 + 탈것 20 + 우리 몸 20 + 안전 20 + 직업 20 + 계절과 날씨 20 + 뽀로로 20 + 바다 생물 20 + 피터팬 20 + 인어공주 20)
+    await expect(page.getByText('320문제 전부')).toBeVisible();
   });
 
   test('TC-17: 카테고리별 모드에서 카테고리 미선택 시 시작 불가', async ({ page }) => {
@@ -157,12 +157,12 @@ test.describe('모드 및 카테고리 선택 화면 (Mode & Category Selection 
     // 1. 미취학아동 프로필로 모드 선택 화면에서 '카테고리별'을 선택한다
     await page.getByText('🗂️ 카테고리별 분야 선택').click();
 
-    // expect: 과학(20), 지리(20), 일반상식(20), 이웃집 토토로(30), 생물(20), 디저트(20), 공룡(20), 탈것(20), 우리 몸(20), 안전(20), 직업(20), 계절과 날씨(20), 뽀로로(20), 바다 생물(20) 총 14개 카테고리가 표시된다
-    await expect(page.locator('#cat-section .cat-card')).toHaveCount(14);
+    // expect: 과학(20), 지리(20), 일반상식(20), 이웃집 토토로(20), 생물(20), 디저트(20), 공룡(20), 탈것(20), 우리 몸(20), 안전(20), 직업(20), 계절과 날씨(20), 뽀로로(20), 바다 생물(20), 피터팬(20), 인어공주(20) 총 16개 카테고리가 표시된다
+    await expect(page.locator('#cat-section .cat-card')).toHaveCount(16);
     await expect(page.getByText('🔬 과학 20문제')).toBeVisible();
     await expect(page.getByText('🌍 지리 20문제')).toBeVisible();
     await expect(page.getByText('💡 일반상식 20문제')).toBeVisible();
-    await expect(page.getByText('🌳 이웃집 토토로 30문제')).toBeVisible();
+    await expect(page.getByText('🌳 이웃집 토토로 20문제')).toBeVisible();
     await expect(page.getByText('🐞 생물 20문제')).toBeVisible();
     await expect(page.getByText('🍰 디저트 20문제')).toBeVisible();
     await expect(page.getByText('🦖 공룡 20문제')).toBeVisible();
@@ -173,20 +173,22 @@ test.describe('모드 및 카테고리 선택 화면 (Mode & Category Selection 
     await expect(page.getByText('🌦️ 계절과 날씨 20문제')).toBeVisible();
     await expect(page.getByText('🐧 뽀로로 20문제')).toBeVisible();
     await expect(page.getByText('🐠 바다 생물 20문제')).toBeVisible();
+    await expect(page.getByText('🧚 피터팬 20문제')).toBeVisible();
+    await expect(page.getByText('🧜‍♀️ 인어공주 20문제')).toBeVisible();
 
     // 2. '이웃집 토토로'를 선택하고 시작한다
     await page.locator('.cat-card[data-id="totoro"]').click();
     await page.getByRole('button', { name: '▶ 시작하기' }).click();
 
-    // expect: 진행 표시가 '1 / 30'으로 시작되고, 출제 문제가 모두 토토로 문제(PS-021~050)다
-    await expect(page.getByText('1 / 30')).toBeVisible();
+    // expect: 진행 표시가 '1 / 20'으로 시작되고, 출제 문제가 모두 토토로 문제(PS-021~040)다
+    await expect(page.getByText('1 / 20')).toBeVisible();
     const ids: string[] = await page.evaluate(() => eval('gameState.questions').map((q: any) => q.id));
-    expect(ids).toHaveLength(30);
-    expect(ids.every(id => /^PS-0(2[1-9]|[34]\d|50)$/.test(id))).toBe(true);
+    expect(ids).toHaveLength(20);
+    expect(ids.every(id => /^PS-0(2[1-9]|3\d|40)$/.test(id))).toBe(true);
   });
 
-  test('TC-86: 미취학아동 카테고리별 모드 - 생물·디저트·공룡·탈것·우리 몸·안전·직업·계절과 날씨·뽀로로·바다 생물 카테고리', async ({ page }) => {
-    for (const [cat, range] of [['living', [51, 70]], ['dessert', [71, 90]], ['dinosaur', [91, 110]], ['vehicle', [111, 130]], ['body', [131, 150]], ['safety', [151, 170]], ['job', [171, 190]], ['weather', [191, 210]], ['pororo', [211, 230]], ['sea', [231, 250]]] as const) {
+  test('TC-86: 미취학아동 카테고리별 모드 - 생물·디저트·공룡·탈것·우리 몸·안전·직업·계절과 날씨·뽀로로·바다 생물·피터팬·인어공주 카테고리', async ({ page }) => {
+    for (const [cat, range] of [['living', [51, 70]], ['dessert', [71, 90]], ['dinosaur', [91, 110]], ['vehicle', [111, 130]], ['body', [131, 150]], ['safety', [151, 170]], ['job', [171, 190]], ['weather', [191, 210]], ['pororo', [211, 230]], ['sea', [231, 250]], ['peterpan', [291, 310]], ['mermaid', [311, 330]]] as const) {
       await page.goto('/');
       await navigateToModeScreen(page, 'preschool');
 
