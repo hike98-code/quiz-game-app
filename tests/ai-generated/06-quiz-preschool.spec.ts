@@ -133,11 +133,11 @@ test.describe('미취학아동 프로필 퀴즈 (Preschool Profile Quiz)', () =>
     // expect: 이미지는 aria-hidden이라 버튼의 접근성 이름(보기 글자)에 섞이지 않는다
     await expect(buttons.first().locator('.opt-img')).toHaveAttribute('aria-hidden', 'true');
 
-    // expect: 미취학 560문제 모두 보기 수와 같은 4개의 이미지를 가지고 있다
+    // expect: 미취학 640문제 모두 보기 수와 같은 4개의 이미지를 가지고 있다
     const counts: number[] = await page.evaluate(() =>
       eval('QUESTIONS').filter((q: any) => q.profile === 'preschool')
         .map((q: any) => (q.optionImages || []).filter((x: string) => x).length));
-    expect(counts).toHaveLength(560);
+    expect(counts).toHaveLength(640);
     expect(counts.every(n => n === 4)).toBe(true);
   });
 
