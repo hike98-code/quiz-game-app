@@ -29,6 +29,7 @@ python -m http.server 8765
 - **그림 짝 맞추기** (미취학 · PC 전용) — 같은 그림 두 장 찾기. 그림 주제 4개, 카드 8·12·16·24·32장, 혼자 또는 둘이
 - **나는 누구일까요?** (미취학 · PC 전용) — 힌트를 하나씩 듣고 그림 고르기. 주제 6개, 한 판 10문제
 - **듣고 찾기** (미취학 · PC 전용) — 말을 듣고 그림 찾기. 1개 / 2개 / 3개 차례대로, 그림 6~24개
+- **끼리끼리 모으기** (미취학 · PC 전용) — 그림을 알맞은 바구니에 담기. 바구니 2·3·4개, 주제 9개
 
 ### 미취학아동 전용
 - **TTS 음성 안내** (Web Speech API)
@@ -92,7 +93,7 @@ npx playwright test  # 전체 실행 (로컬 서버 자동 기동)
 npm run test:ui      # Playwright UI 모드
 ```
 
-- `tests/ai-generated/` — 테스트 계획서(`specs/quiz-app-test-plan.md`)를 기반으로 화면별로 나눈 스위트 (105 TC)
+- `tests/ai-generated/` — 테스트 계획서(`specs/quiz-app-test-plan.md`)를 기반으로 화면별로 나눈 스위트 (108 TC)
 - `tests/quiz.spec.ts` — 초기 단일 파일 스위트 (10 TC)
 - 미취학 TTS 테스트는 `speechSynthesis`를 모킹해 읽는 문장을 검증
 

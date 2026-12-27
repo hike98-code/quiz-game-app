@@ -1933,8 +1933,24 @@
     @media (min-width: 1024px) {
       .mode-card.play-card { display: flex; border-style: dashed; }
       .mode-card.play-card.selected { border-style: solid; }
-      .mode-grid.has-play { max-width: 1040px; grid-template-columns: repeat(6, 1fr); }
+      /* 첫 줄은 퀴즈 3개, 둘째 줄은 놀이 4개 */
+      .mode-grid.has-play { max-width: 976px; grid-template-columns: repeat(12, 1fr); }
+      .mode-grid.has-play .mode-card { grid-column: span 4; }
+      .mode-grid.has-play .play-card { grid-column: span 3; }
       #play-section.show { display: block; }
+    }
+
+    /* 두 줄이 되어도 카테고리까지 한 화면에 보이도록, 세로가 낮으면 아이콘 옆에 글자를 놓아 카드 높이를 줄임 */
+    @media (min-width: 1024px) and (max-height: 800px) {
+      #category-screen .has-play .mode-card {
+        display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center;
+        gap: 0 12px; padding: 7px 8px;
+      }
+      #category-screen .has-play .mode-icon { grid-row: span 2; font-size: 1.7rem; }
+      .has-play .mode-label, .has-play .mode-desc { text-align: left; }
+    }
+    @media (min-width: 1024px) and (max-height: 660px) {
+      .cat-header:has(+ .has-play) p { display: none; }
     }
 
     #play-section { width: 100%; max-width: 976px; margin-bottom: 20px; }
@@ -1956,7 +1972,7 @@
     .play-best { min-height: 1.5em; font-weight: 700; color: var(--color-text-sub); }
 
     /* 놀이 화면 공통 */
-    #memory-screen, #whoami-screen, #listen-screen, #play-result-screen { padding: 16px 24px; }
+    #memory-screen, #whoami-screen, #listen-screen, #sort-screen, #play-result-screen { padding: 16px 24px; }
     .play-top {
       width: 100%; max-width: 1360px;
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -2098,6 +2114,42 @@
     .listen-tile.found { border-color: var(--color-correct); background: #f1f8e9; cursor: default; }
     .listen-tile.found .listen-name { display: block; }
     .listen-tile.wrong { opacity: 0.3; cursor: default; }
+
+    /* 끼리끼리 모으기 */
+    .sort-body {
+      width: 100%; max-width: 1360px; margin: auto;
+      display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 2vh, 20px);
+    }
+    .sort-item {
+      --s: clamp(150px, 28vh, 270px);
+      width: calc(var(--s) * 1.25); height: var(--s);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      background: var(--color-card); border: 3px solid var(--color-accent);
+      border-radius: var(--radius-card); box-shadow: var(--shadow-card);
+    }
+    .sort-item .opt-img { margin: 0; font-size: calc(var(--s) * 0.5); line-height: 1.15; white-space: nowrap; }
+    .sort-item .opt-svg svg { width: calc(var(--s) * 0.85); height: calc(var(--s) * 0.58); }
+    .sort-item.good { border-color: var(--color-correct); background: #f1f8e9; }
+    .sort-name { font-weight: 900; font-size: clamp(1.1rem, 3vh, 1.6rem); }
+    .sort-msg { min-height: 1.6em; font-size: 1.15rem; font-weight: 700; text-align: center; word-break: keep-all; }
+    .sort-baskets { width: 100%; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 320px)); justify-content: center; gap: 16px; }
+    .sort-basket {
+      font: inherit; color: var(--color-text); min-width: 0;
+      height: clamp(200px, 38vh, 330px); padding: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      background: #fff8e1; border: 4px solid #d7a86e; border-radius: 16px 16px 44px 44px;
+      box-shadow: var(--shadow-card); cursor: pointer;
+    }
+    .sort-basket:hover:not(:disabled) { border-color: var(--color-primary); }
+    .sort-basket:focus-visible { outline: 4px solid var(--color-accent); outline-offset: 2px; }
+    .sort-basket.wrong { opacity: 0.35; cursor: default; }
+    .sort-basket.good { border-color: var(--color-correct); background: #f1f8e9; }
+    .sort-icon { font-size: clamp(2.2rem, 8vh, 4rem); line-height: 1.2; }
+    .sort-label { font-weight: 900; font-size: clamp(1.05rem, 2.8vh, 1.4rem); word-break: keep-all; }
+    .sort-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 88%; height: 52px; }
+    .sort-slots > span { display: grid; place-items: center; min-width: 0; border-radius: 10px; background: rgba(215, 168, 110, 0.22); }
+    .sort-slots .opt-img { margin: 0; font-size: 1.7rem; line-height: 1; white-space: nowrap; }
+    .sort-slots .opt-svg svg { width: 40px; height: 34px; }
 
     /* 놀이 결과 */
     .play-result {
@@ -2454,6 +2506,24 @@
     </div>
     <p class="listen-msg" id="listen-msg" aria-live="polite"></p>
     <div class="listen-board" id="listen-board"></div>
+  </section>
+
+  <!-- 놀이: 끼리끼리 모으기 (미취학 · PC 전용) -->
+  <section id="sort-screen" class="screen">
+    <div class="play-top">
+      <span class="play-title" id="sort-title"></span>
+      <div class="play-info">
+        <button class="play-btn main" onclick="speakSort()">🔊 다시 듣기</button>
+        <span class="play-pill" id="sort-progress"></span>
+        <span class="play-pill" id="sort-misses"></span>
+      </div>
+      <button class="play-btn" onclick="showScreen('category-screen')">← 그만하기</button>
+    </div>
+    <div class="sort-body">
+      <div class="sort-item" id="sort-item"></div>
+      <p class="sort-msg" id="sort-msg" aria-live="polite"></p>
+      <div class="sort-baskets" id="sort-baskets"></div>
+    </div>
   </section>
 
   <!-- 놀이 결과 (미취학 · PC 전용) -->
@@ -9360,6 +9430,7 @@
         case 'memory-screen':    initMemory();    break;
         case 'whoami-screen':    initWhoami();    break;
         case 'listen-screen':    initListen();    break;
+        case 'sort-screen':      initSort();      break;
       }
     }
 
@@ -9561,6 +9632,7 @@
       { id: 'memory', icon: '🃏', label: '짝 맞추기',        desc: '같은 그림 찾기' },
       { id: 'whoami', icon: '🕵️', label: '나는 누구일까요?', desc: '힌트 듣고 맞히기' },
       { id: 'listen', icon: '👂', label: '듣고 찾기',        desc: '말을 듣고 그림 찾기' },
+      { id: 'sort',   icon: '🧺', label: '끼리끼리 모으기',  desc: '알맞은 바구니에 담기' },
     ];
     const isPlayMode = mode => PLAY_MODES.some(m => m.id === mode);
     const isPcScreen = () => window.matchMedia('(min-width: 1024px)').matches;
@@ -9722,7 +9794,7 @@
     const WHO_OPTIONS = 8;   // 보기 그림 수
 
     // 마지막으로 고른 설정 (한 판 더 할 때 유지)
-    const playSetup = { theme: 'forest', size: 'easy', players: 1, topic: 'all', level: 'easy' };
+    const playSetup = { theme: 'forest', size: 'easy', players: 1, topic: 'all', level: 'easy', sort: 'kind' };
 
     function getPlayBest() {
       try { return JSON.parse(localStorage.getItem(STORAGE_PLAY)) || {}; }
@@ -9771,6 +9843,13 @@
         html = row('주제', 'topic', [['all', '✨ 모두 섞기'], ...WHO_TOPICS.map(t => [t.id, `${t.icon} ${t.label}`])])
              + row('난이도', 'level', LISTEN_LEVELS.map(l => [l.id, l.label]));
         const b = getPlayBest()[`listen-${playSetup.level}`];
+        best = b ? `🏆 최고 기록: ${b.value === 0 ? '한 번도 안 틀렸어요' : `${b.value}번 틀림`} ${'⭐'.repeat(b.stars)}` : '';
+      } else if (mode === 'sort') {
+        const theme = currentSortTheme();
+        playSetup.sort = theme.id;  // 난이도를 바꾸면 그 난이도의 첫 주제로
+        html = row('난이도', 'level', SORT_LEVELS.map(l => [l.id, l.label]))
+             + row('주제', 'sort', SORT_THEMES.filter(t => t.level === theme.level).map(t => [t.id, `${t.icon} ${t.label}`]));
+        const b = getPlayBest()[`sort-${theme.id}`];
         best = b ? `🏆 최고 기록: ${b.value === 0 ? '한 번도 안 틀렸어요' : `${b.value}번 틀림`} ${'⭐'.repeat(b.stars)}` : '';
       } else {
         html = row('주제', 'topic', [['all', '✨ 모두 섞기'], ...WHO_TOPICS.map(t => [t.id, `${t.icon} ${t.label}`])]);
@@ -10206,6 +10285,166 @@
       showPlayResult({
         stars, title: '모두 찾았어요!', isBest,
         desc: misses === 0 ? `한 번도 틀리지 않고 ${questions.length}문제를 풀었어요!` : `${questions.length}문제를 푸는 동안 ${misses}번 틀렸어요.`,
+      });
+    }
+
+    /* ── 끼리끼리 모으기 ── */
+    const SORT_LEVELS = [
+      { id: 'easy',   label: '쉬움 · 바구니 2개' },
+      { id: 'normal', label: '보통 · 바구니 3개' },
+      { id: 'hard',   label: '어려움 · 바구니 4개' },
+    ];
+    const SORT_PER_BASKET = 4;  // 한 판에 바구니마다 담을 그림 수
+
+    // ask: 묻는 말. baskets: say(읽는 말, 없으면 label), tip(틀렸을 때 '{이름}은/는' 뒤에 붙는 도움말 — 담긴 그림 모두에 맞고 바구니 이름은 말하지 않음)
+    // 두 바구니에 모두 어울리는 그림(거북·토마토 등)은 넣지 않음
+    const SORT_THEMES = [
+      { id: 'kind', level: 'easy', icon: '🐾', label: '동물과 탈것', ask: '동물일까요, 탈것일까요?', baskets: [
+        { icon: '🐾', label: '동물', tip: '살아서 움직이는 친구예요.', items: [['코끼리', '🐘'], ['기린', '🦒'], ['사자', '🦁'], ['토끼', '🐰'], ['원숭이', '🐵'], ['캥거루', '🦘'], ['강아지', '🐶'], ['돼지', '🐷']] },
+        { icon: '🚦', label: '탈것', tip: '사람이 타고 다녀요.', items: [['소방차', '🚒'], ['구급차', '🚑'], ['버스', '🚌'], ['기차', '🚂'], ['비행기', '✈️'], ['자전거', '🚲'], ['트랙터', '🚜'], ['헬리콥터', '🚁']] },
+      ] },
+      { id: 'wear', level: 'easy', icon: '👕', label: '먹는 것과 입는 것', ask: '먹는 걸까요, 몸에 걸치는 걸까요?', baskets: [
+        { icon: '😋', label: '먹어요', tip: '입에 넣으면 맛있어요.', items: [['수박', '🍉'], ['바나나', '🍌'], ['포도', '🍇'], ['사과', '🍎'], ['케이크', '🎂'], ['도넛', '🍩'], ['김밥', '🍙']] },
+        { icon: '👕', label: '몸에 걸쳐요', tip: '옷처럼 몸에 하고 다녀요.', items: [['모자', '🧢'], ['장갑', '🧤'], ['양말', '🧦'], ['목도리', '🧣'], ['장화', '👢'], ['운동화', '👟'], ['선글라스', '🕶️']] },
+      ] },
+      { id: 'home', level: 'easy', icon: '🌊', label: '동물이 사는 곳', ask: '어디에 살까요?', baskets: [
+        { icon: '🌊', label: '바다', tip: '짠물 속에서 살아요.', items: [['상어', '🦈'], ['고래', '🐳'], ['돌고래', '🐬'], ['문어', '🐙'], ['오징어', '🦑'], ['복어', '🐡'], ['불가사리', 'svg:starfish'], ['해파리', 'svg:jellyfish']] },
+        { icon: '⛰️', label: '땅', tip: '물속에서는 살 수 없어요.', items: [['사자', '🦁'], ['기린', '🦒'], ['코끼리', '🐘'], ['토끼', '🐰'], ['원숭이', '🐵'], ['캥거루', '🦘'], ['얼룩말', '🦓'], ['돼지', '🐷']] },
+      ] },
+      { id: 'road', level: 'normal', icon: '🚀', label: '탈것이 다니는 곳', ask: '어디로 다닐까요?', baskets: [
+        { icon: '☁️', label: '하늘', tip: '아주 높은 곳에서 볼 수 있어요.', items: [['비행기', '✈️'], ['헬리콥터', '🚁'], ['로켓', '🚀'], ['낙하산', '🪂'], ['열기구', 'svg:hotairballoon']] },
+        { icon: '🛣️', label: '땅', tip: '바퀴를 굴려서 가요.', items: [['버스', '🚌'], ['기차', '🚂'], ['자전거', '🚲'], ['택시', '🚕'], ['트럭', '🚚'], ['오토바이', '🏍️']] },
+        { icon: '🌊', label: '물', tip: '탈 때 구명조끼가 필요해요.', items: [['큰 배', '🛳️'], ['돛단배', '⛵'], ['카누', '🛶'], ['모터보트', '🚤'], ['잠수함', 'svg:submarine']] },
+      ] },
+      { id: 'food', level: 'normal', icon: '🍎', label: '맛있는 음식', ask: '과일, 채소, 간식 중에 무엇일까요?', baskets: [
+        { icon: '🍒', label: '과일', tip: '달콤한 열매예요.', items: [['사과', '🍎'], ['바나나', '🍌'], ['포도', '🍇'], ['딸기', '🍓'], ['복숭아', '🍑']] },
+        { icon: '🥗', label: '채소', tip: '밭에서 자라고 반찬으로 먹어요.', items: [['당근', '🥕'], ['양파', '🧅'], ['상추', '🥬'], ['오이', '🥒'], ['가지', '🍆'], ['브로콜리', '🥦']] },
+        { icon: '🍬', label: '간식', tip: '설탕이 들어가서 조금만 먹어야 해요.', items: [['도넛', '🍩'], ['쿠키', '🍪'], ['아이스크림', '🍦'], ['초콜릿', '🍫'], ['막대사탕', '🍭']] },
+      ] },
+      { id: 'legs', level: 'normal', icon: '🦵', label: '다리는 몇 개?', ask: '다리는 몇 개일까요?', baskets: [
+        { icon: '0️⃣', label: '없어요', tip: '걷지 못하고 헤엄치거나 기어 다녀요.', items: [['뱀', '🐍'], ['상어', '🦈'], ['고래', '🐳'], ['돌고래', '🐬'], ['복어', '🐡']] },
+        { icon: '2️⃣', label: '2개', say: '두 개', tip: '날개가 있는 새예요.', items: [['닭', '🐔'], ['오리', '🦆'], ['펭귄', '🐧'], ['독수리', '🦅'], ['부엉이', '🦉'], ['참새', '🐦']] },
+        { icon: '4️⃣', label: '4개', say: '네 개', tip: '앞다리도 있고 뒷다리도 있어요.', items: [['코끼리', '🐘'], ['기린', '🦒'], ['사자', '🦁'], ['강아지', '🐶'], ['돼지', '🐷'], ['얼룩말', '🦓']] },
+      ] },
+      { id: 'season', level: 'hard', icon: '🍁', label: '사계절', ask: '어느 계절에 어울릴까요?', baskets: [
+        { icon: '🐣', label: '봄', tip: '추위가 끝나고 따뜻해질 때 볼 수 있어요.', items: [['벚꽃', '🌸'], ['새싹', '🌱'], ['튤립', '🌷'], ['민들레', '🌼']] },
+        { icon: '☀️', label: '여름', tip: '가장 더울 때 어울려요.', items: [['수박', '🍉'], ['빙수', '🍧'], ['해바라기', '🌻'], ['수영복', '🩱'], ['모래 놀이', '🏖️']] },
+        { icon: '🐿️', label: '가을', tip: '더위가 가고 선선해질 때 볼 수 있어요.', items: [['단풍', '🍁'], ['낙엽', '🍂'], ['밤', '🌰'], ['추석 보름달', '🌕'], ['잘 익은 벼', '🌾']] },
+        { icon: '🥶', label: '겨울', tip: '가장 추울 때 어울려요.', items: [['눈사람', '⛄'], ['썰매', '🛷'], ['눈꽃', '❄️'], ['스키', '⛷️'], ['털장갑', '🧤']] },
+      ] },
+      { id: 'tool', level: 'hard', icon: '🧰', label: '누구의 물건일까?', ask: '누구의 물건일까요?', baskets: [
+        { icon: '🧑‍⚕️', label: '의사', tip: '아픈 사람을 낫게 할 때 써요.', items: [['청진기', '🩺'], ['주사기', '💉'], ['약', '💊'], ['반창고', '🩹']] },
+        { icon: '🧑‍🍳', label: '요리사', tip: '맛있는 음식을 만들 때 써요.', items: [['냄비', '🍲'], ['프라이팬', '🍳'], ['국자', '🥄'], ['소금', '🧂']] },
+        { icon: '🧑‍🎨', label: '화가', tip: '그림을 그리는 곳에 있어요.', items: [['붓', '🖌️'], ['물감', '🎨'], ['크레용', '🖍️'], ['그림 액자', '🖼️']] },
+        { icon: '🧑‍🎤', label: '음악가', tip: '아름다운 소리를 내요.', items: [['피아노', '🎹'], ['기타', '🎸'], ['바이올린', '🎻'], ['북', '🥁'], ['나팔', '🎺']] },
+      ] },
+      { id: 'group', level: 'hard', icon: '🐝', label: '동물 무리', ask: '어떤 무리일까요?', baskets: [
+        { icon: '🪶', label: '새', tip: '깃털과 부리가 있어요.', items: [['참새', '🐦'], ['독수리', '🦅'], ['부엉이', '🦉'], ['오리', '🦆'], ['닭', '🐔'], ['펭귄', '🐧']] },
+        { icon: '🐛', label: '곤충', tip: '다리가 여섯 개예요.', items: [['나비', '🦋'], ['개미', '🐜'], ['꿀벌', '🐝'], ['무당벌레', '🐞'], ['메뚜기', '🦗']] },
+        { icon: '🎣', label: '물고기', tip: '아가미로 숨을 쉬어요.', items: [['상어', '🦈'], ['복어', '🐡'], ['흰동가리', '🐠'], ['고등어', '🐟']] },
+        { icon: '🍼', label: '젖을 먹여 키워요', tip: '몸에 털이 나 있어요.', items: [['사자', '🦁'], ['토끼', '🐰'], ['코끼리', '🐘'], ['강아지', '🐶'], ['원숭이', '🐵']] },
+      ] },
+    ];
+
+    // 고른 주제가 지금 난이도의 것이 아니면 그 난이도의 첫 주제
+    function currentSortTheme() {
+      const themes = SORT_THEMES.filter(t => t.level === playSetup.level);
+      return themes.find(t => t.id === playSetup.sort) || themes[0];
+    }
+
+    let sortState = null;
+
+    function initSort() {
+      const theme = currentSortTheme();
+      const queue = shuffle(theme.baskets.flatMap((b, basket) =>
+        shuffle(b.items).slice(0, SORT_PER_BASKET).map(([name, img]) => ({ name, img, basket }))));
+      sortState = { theme, queue, index: 0, misses: 0, locked: false };
+      document.getElementById('sort-title').textContent = `🧺 ${theme.label}`;
+      const box = document.getElementById('sort-baskets');
+      box.style.setProperty('--cols', theme.baskets.length);
+      box.innerHTML = theme.baskets.map(b => `
+        <button class="sort-basket" aria-label="${b.label} 바구니">
+          <span class="sort-icon" aria-hidden="true">${b.icon}</span>
+          <span class="sort-label">${b.label}</span>
+          <span class="sort-slots">${'<span></span>'.repeat(SORT_PER_BASKET)}</span>
+        </button>`).join('');
+      box.querySelectorAll('.sort-basket').forEach((el, i) => el.addEventListener('click', () => dropSort(i)));
+      renderSortItem();
+      speakSort();
+    }
+
+    // 묻는 말과 바구니 이름, 지금 그림의 이름을 모두 읽음 (글을 몰라도 할 수 있게)
+    function speakSort() {
+      const { theme, queue, index, locked } = sortState;
+      if (locked) return;
+      speakText(`${theme.ask} ${theme.baskets.map(b => b.say || b.label).join(', ')}. ${queue[index].name}!`);
+    }
+
+    function renderSortItem() {
+      const st   = sortState;
+      const item = st.queue[st.index];
+      st.locked  = false;
+      const box  = document.getElementById('sort-item');
+      box.classList.remove('good');
+      box.innerHTML = `${optionImageHtml(item.img)}<span class="sort-name">${item.name}</span>`;
+      document.querySelectorAll('.sort-basket').forEach(el => {
+        el.classList.remove('wrong', 'good');
+        el.disabled = false;
+      });
+      document.getElementById('sort-msg').textContent = st.theme.ask;
+      updateSortInfo();
+    }
+
+    function updateSortInfo() {
+      const st = sortState;
+      document.getElementById('sort-progress').textContent = `${st.index + 1} / ${st.queue.length}`;
+      document.getElementById('sort-misses').textContent   = `틀린 횟수 ${st.misses}번`;
+    }
+
+    function dropSort(i) {
+      const st = sortState;
+      if (st.locked) return;
+      const item = st.queue[st.index];
+      const el   = document.querySelectorAll('.sort-basket')[i];
+      if (el.disabled) return;
+
+      if (i !== item.basket) {
+        st.misses++;
+        el.classList.add('wrong');
+        el.disabled = true;
+        updateSortInfo();
+        const code = item.name.charCodeAt(item.name.length - 1) - 0xAC00;
+        const tip  = `${item.name}${code % 28 === 0 ? '는' : '은'} ${st.theme.baskets[item.basket].tip}`;
+        document.getElementById('sort-msg').textContent = `💡 ${tip}`;
+        speakText(tip);
+        return;
+      }
+
+      st.locked = true;
+      stopSpeech();
+      vibrate(40);
+      el.classList.add('good');
+      document.getElementById('sort-item').classList.add('good');
+      el.querySelector('.sort-slots > span:empty').innerHTML = optionImageHtml(item.img);
+      document.getElementById('sort-msg').textContent = '좋아요!';
+      const last = st.index + 1 === st.queue.length;
+      playMatchChime(last ? MATCH_CHIME : [MATCH_CHIME[0]]);  // 하나 담을 때는 '딩', 다 모으면 '딩동댕'
+      playTimer = setTimeout(() => {
+        if (last) { finishSort(); return; }
+        st.index++;
+        renderSortItem();
+        speakText(`${st.queue[st.index].name}!`);
+      }, last ? 1400 : 700);
+    }
+
+    function finishSort() {
+      const { theme, queue, misses } = sortState;
+      const total  = queue.length;
+      const stars  = misses <= Math.floor(total / 8) ? 3 : misses <= Math.floor(total * 0.4) ? 2 : 1;
+      const isBest = savePlayBest(`sort-${theme.id}`, stars, misses, true);
+      showPlayResult({
+        stars, title: '끼리끼리 모두 모았어요!', isBest,
+        desc: misses === 0 ? `한 번도 틀리지 않고 ${total}개를 담았어요!` : `${total}개를 담는 동안 ${misses}번 틀렸어요.`,
       });
     }
 

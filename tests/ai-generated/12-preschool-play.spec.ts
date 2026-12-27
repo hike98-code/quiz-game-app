@@ -20,7 +20,7 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
     await page.locator('#btn-profile-next').click();
     await expect(page.locator('.mode-card[data-id="all"]')).toBeVisible();
   }
-  async function startPlay(page: any, mode: 'memory' | 'whoami' | 'listen', chips: string[] = []) {
+  async function startPlay(page: any, mode: 'memory' | 'whoami' | 'listen' | 'sort', chips: string[] = []) {
     await openModes(page);
     await page.locator(`.mode-card[data-id="${mode}"]`).click();
     for (const chip of chips) await page.locator('.play-chip', { hasText: chip }).click();
@@ -34,8 +34,14 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
   test('TC-96: 놀이 모드는 미취학 프로필의 PC 화면에서만 표시', async ({ page }) => {
     // 1. PC 화면에서 미취학아동 모드 선택 화면을 연다
     await openModes(page);
-    // expect: 기존 3개 모드와 함께 놀이 3개가 보인다
-    await expect(page.locator('.mode-card:visible')).toHaveCount(6);
+    // expect: 기존 3개 모드와 함께 놀이 4개가 보인다
+    await expect(page.locator('.mode-card:visible')).toHaveCount(7);
+    // expect: 첫 줄에 기존 모드 3개, 둘째 줄에 놀이 4개가 놓인다
+    const rows = await page.locator('.mode-card').evaluateAll((els: any[]) => els.map(e => [e.dataset.id, Math.round(e.getBoundingClientRect().top)]));
+    const inRow = (top: any) => rows.filter((r: any) => r[1] === top).map((r: any) => r[0]);
+    expect(inRow(rows[0][1])).toEqual(['all', 'category', 'speed']);
+    expect(inRow(rows[3][1])).toEqual(['memory', 'whoami', 'listen', 'sort']);
+    expect(rows[3][1]).toBeGreaterThan(rows[0][1] as number);
     await page.locator('.mode-card[data-id="memory"]').click();
     await expect(page.locator('#play-section')).toBeVisible();
 
@@ -325,6 +331,90 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
     expect(bad).toEqual([]);
   });
 
+  test('TC-106: 끼리끼리 모으기 - 틀리면 도움말을 들려주고, 모두 담으면 결과 저장', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as any;
+      w.__spoken = [];
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+        speak: (u: any) => w.__spoken.push(u.text), cancel() {}, getVoices: () => [], addEventListener() {},
+      } });
+    });
+    const spoken = (): Promise<string[]> => page.evaluate(() => (window as any).__spoken);
+    const now = (): Promise<{ name: string; basket: number }> => page.evaluate(() => eval('sortState.queue[sortState.index]'));
+    const basket = (i: number) => page.locator('.sort-basket').nth(i);
+
+    // 1. 쉬움 · 동물이 사는 곳으로 시작한다
+    await startPlay(page, 'sort', ['쉬움', '동물이 사는 곳']);
+    // expect: 바구니 2개가 보이고 묻는 말과 바구니 이름, 그림 이름을 읽어 준다
+    await expect(page.locator('.sort-basket')).toHaveCount(2);
+    let item = await now();
+    expect((await spoken()).at(-1)).toBe(`어디에 살까요? 바다, 땅. ${item.name}!`);
+
+    // 2. 틀린 바구니를 누른다
+    await basket(1 - item.basket).click();
+    // expect: 그 바구니는 잠기고, 도움말이 나오며, 그림은 그대로 남는다
+    await expect(basket(1 - item.basket)).toBeDisabled();
+    await expect(page.locator('#sort-misses')).toHaveText('틀린 횟수 1번');
+    const tip = item.basket === 0 ? '짠물 속에서 살아요.' : '물속에서는 살 수 없어요.';
+    await expect(page.locator('#sort-msg')).toContainText(tip);
+    expect((await spoken()).at(-1)).toMatch(new RegExp(`^${item.name}[은는] ${tip}$`));
+    await expect(page.locator('#sort-progress')).toHaveText('1 / 8');
+
+    // 3. 8개를 모두 알맞은 바구니에 담는다
+    for (let i = 0; i < 8; i++) {
+      await expect(page.locator('#sort-progress')).toHaveText(`${i + 1} / 8`);
+      item = await now();
+      await expect(page.locator('.sort-name')).toHaveText(item.name);
+      await basket(item.basket).click();
+      // expect: 담은 그림이 바구니에 쌓인다
+      await expect(page.locator('.sort-slots .opt-img')).toHaveCount(i + 1);
+    }
+    // expect: 별과 최고 기록이 나오고 놀이 기록에만 저장된다
+    await expect(page.getByText('8개를 담는 동안 1번 틀렸어요.')).toBeVisible();
+    await expect(page.getByRole('img', { name: '별 3개 중 3개' })).toBeVisible();
+    expect(await page.evaluate(() => [localStorage.getItem('quiz_play_best'), localStorage.getItem('quiz_game_history')]))
+      .toEqual([JSON.stringify({ 'sort-home': { stars: 3, value: 1 } }), null]);
+  });
+
+  test('TC-107: 끼리끼리 모으기 - 난이도를 바꾸면 주제와 바구니 수가 바뀐다', async ({ page }) => {
+    for (const [chip, baskets] of [['쉬움', 2], ['보통', 3], ['어려움', 4]] as const) {
+      // 1. 난이도만 고르고 시작한다
+      await openModes(page);
+      await page.locator('.mode-card[data-id="sort"]').click();
+      await page.locator('.play-chip', { hasText: chip }).click();
+      // expect: 주제 3개 중 첫 번째가 골라져 있다
+      const themes = page.locator('.play-chip[data-key="sort"]');
+      await expect(themes).toHaveCount(3);
+      await expect(themes.first()).toHaveAttribute('aria-pressed', 'true');
+      await page.getByRole('button', { name: '▶ 시작하기' }).click();
+      // expect: 바구니 수와 그림 수가 난이도에 맞는다
+      await expect(page.locator('.sort-basket')).toHaveCount(baskets);
+      await expect(page.locator('#sort-progress')).toHaveText(`1 / ${baskets * 4}`);
+    }
+  });
+
+  test('TC-108: 끼리끼리 모으기 - 주제 데이터 검사', async ({ page }) => {
+    const bad: string[] = await page.evaluate(() => eval(`(() => {
+      const bad = [], count = { easy: 2, normal: 3, hard: 4 };
+      if (new Set(SORT_THEMES.map(t => t.id)).size !== SORT_THEMES.length) bad.push('주제 id 중복');
+      for (const t of SORT_THEMES) {
+        if (t.baskets.length !== count[t.level]) bad.push(t.id + ' 바구니 수');
+        const items = t.baskets.flatMap(b => b.items);
+        if (new Set(items.map(i => i[0])).size !== items.length) bad.push(t.id + ' 이름 중복');
+        const imgs = [...items.map(i => i[1]), ...t.baskets.map(b => b.icon)];
+        if (new Set(imgs).size !== imgs.length) bad.push(t.id + ' 그림 중복');
+        for (const b of t.baskets) {
+          if (b.items.length < SORT_PER_BASKET) bad.push(t.id + ' ' + b.label + ' 그림 부족');
+          if (!b.tip || b.tip.includes(b.label)) bad.push(t.id + ' ' + b.label + ' 도움말');
+        }
+        for (const [name, img] of items) if (img.startsWith('svg:') && !OPTION_SVGS[img.slice(4)]) bad.push(name + ' 그림 없음');
+      }
+      return bad;
+    })()`));
+    // expect: 바구니마다 그림이 4개 이상이고, 주제 안에서 이름·그림이 겹치지 않으며, 도움말에 바구니 이름이 없다
+    expect(bad).toEqual([]);
+  });
+
   test('TC-100: 놀이 데이터 검사 - 카드 그림과 힌트', async ({ page }) => {
     const bad: string[] = await page.evaluate(() => eval(`(() => {
       const bad = [];
@@ -361,7 +451,7 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
     for (const viewport of [{ width: 1920, height: 945 }, { width: 1280, height: 585 }, { width: 1024, height: 640 }]) {
       await page.setViewportSize(viewport);
       await openModes(page);
-      for (const mode of ['memory', 'whoami', 'listen']) {
+      for (const mode of ['category', 'memory', 'whoami', 'listen', 'sort']) {
         await page.locator(`.mode-card[data-id="${mode}"]`).click();
         await fits(`${viewport.width} ${mode} 설정`);
       }
@@ -389,6 +479,16 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
           await page.evaluate(n => eval(`listenState.index = ${n}; renderListen(); document.querySelectorAll('.listen-tile').forEach((el, k) => { el.classList.add('found'); el.querySelector('.listen-name').textContent = listenState.questions[${n}].tiles[k][0]; })`), i);
           await fits(`${viewport.width} 듣고 찾기 ${level} ${i + 1}`);
         }
+      }
+      // 끼리끼리 모으기: 모든 주제에서 처음, 도움말이 나온 상태, 바구니가 가득 찬 상태를 확인
+      const themes: [string, string][] = await page.evaluate(() => eval('SORT_THEMES.map(t => [t.id, t.level])'));
+      for (const [id, level] of themes) {
+        await page.evaluate(([i, l]) => eval(`gameState.mode = 'sort'; playSetup.sort = '${i}'; playSetup.level = '${l}'; startGame()`), [id, level]);
+        await fits(`${viewport.width} 모으기 ${id}`);
+        await page.evaluate(() => eval('dropSort((sortState.queue[0].basket + 1) % sortState.theme.baskets.length)'));
+        await fits(`${viewport.width} 모으기 ${id} 도움말`);
+        await page.evaluate(() => eval('while (sortState.index < sortState.queue.length - 1) { dropSort(sortState.queue[sortState.index].basket); clearTimeout(playTimer); sortState.index++; renderSortItem(); }'));
+        await fits(`${viewport.width} 모으기 ${id} 가득`);
       }
     }
   });
