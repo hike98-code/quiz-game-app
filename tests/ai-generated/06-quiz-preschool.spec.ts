@@ -170,19 +170,45 @@ test.describe('미취학아동 프로필 퀴즈 (Preschool Profile Quiz)', () =>
     });
     expect(missing).toEqual([]);
 
-    // expect: 퀴즈와 '나는 누구일까요?'의 'svg:' 이미지가 모두 등록되어 있고, 직접 그린 11종은 두 곳에서 같은 그림을 쓴다
+    // expect: 퀴즈와 '나는 누구일까요?'의 'svg:' 이미지가 모두 등록되어 있고, 직접 그린 27종은 두 곳에서 같은 그림을 쓴다
     const bad: string[] = await page.evaluate(() => eval(`(() => {
       const used = QUESTIONS.filter(q => q.optionImages).flatMap(q => q.options.map((o, i) => [o, q.optionImages[i]]));
       const items = WHO_TOPICS.flatMap(t => t.items.map(i => [i[0], i[1]]));
-      const drawn = new Map(items.filter(([n]) => ['불가사리','조개','해파리','소라게','잠수함','열기구','미용사','집배원','어부','치과 의사','수의사'].includes(n)));
+      const drawn = new Map(items.filter(([n]) => ['불가사리','조개','해파리','소라게','잠수함','열기구','미용사','집배원','어부','치과 의사','수의사',
+        '토토로','고양이버스','메이','뽀로로','크롱','루피','에디','포비','통통이','피터팬','팅커벨','후크 선장','에리얼','세바스찬','우르술라','플라운더'].includes(n)));
       return [
         ...[...used, ...items].filter(([, x]) => x.startsWith('svg:') && !OPTION_SVGS[x.slice(4)]).map(([n]) => n + ' 그림 없음'),
         ...[...drawn].filter(([, x]) => !x.startsWith('svg:')).map(([n]) => n + ' 이모지'),
         ...used.filter(([n, x]) => drawn.has(n) && drawn.get(n) !== x).map(([n]) => n + ' 그림 다름'),
-        ...(drawn.size === 11 ? [] : ['개수 ' + drawn.size]),
+        ...(drawn.size === 27 ? [] : ['개수 ' + drawn.size]),
       ];
     })()`));
     expect(bad).toEqual([]);
+
+    // expect: 퀴즈에만 나오는 만화 친구 13명은 작품 퀴즈에서 모두 직접 그린 그림을 쓴다
+    const emoji: string[] = await page.evaluate(() => eval(`(() => {
+      const friends = { 사츠키: 'satsuki', 칸타: 'kanta', 할머니: 'granny', 패티: 'petty', 해리: 'harry', 로디: 'rody', 웬디: 'wendy', 존: 'john', 마이클: 'michael', 스미: 'smee', 스커틀: 'scuttle', '에릭 왕자': 'eric', '트라이튼 왕': 'triton' };
+      const used = QUESTIONS.filter(q => ['totoro', 'pororo', 'peterpan', 'mermaid'].includes(q.category)).flatMap(q => q.options.map((o, i) => [q.id, o, q.optionImages[i]]));
+      return [
+        ...used.filter(([, o, x]) => friends[o] && x !== 'svg:' + friends[o]).map(([id, o]) => id + ' ' + o),
+        ...Object.keys(friends).filter(n => !used.some(([, o]) => o === n)).map(n => n + ' 안 나옴'),
+      ];
+    })()`));
+    expect(emoji).toEqual([]);
+
+    // expect: 같은 그림을 여러 번 그려도 그라데이션 id가 겹치지 않고, 모든 참조가 자기 그림 안의 id를 가리킨다
+    const broken: string[] = await page.evaluate(() => eval(`(() => {
+      const seen = new Set(), bad = [];
+      for (const key of Object.keys(OPTION_SVGS).filter(k => OPTION_SVGS[k].startsWith('<defs>'))) for (let n = 0; n < 2; n++) {
+        const html = optionImageHtml('svg:' + key);
+        const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+        if (ids.some(id => seen.has(id))) bad.push(key + ' id 중복');
+        ids.forEach(id => seen.add(id));
+        if ([...html.matchAll(/url\\(#([^)]+)\\)/g)].some(m => !ids.includes(m[1]))) bad.push(key + ' 참조 없음');
+      }
+      return bad;
+    })()`));
+    expect(broken).toEqual([]);
   });
 
   test('TC-85: 미취학아동 외 프로필은 보기 이미지 없음', async ({ page }) => {

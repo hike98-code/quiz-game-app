@@ -242,9 +242,10 @@ npm run test:ui             # Playwright UI 모드
 **보기 이미지 (preschool 전용)**: `optionImages[i]`가 `options[i]` 오른쪽에 표시됨 (`optionImageHtml()`, `aria-hidden`).
 - `'#rrggbb'` → 색 동그라미(색깔 보기), 숫자 문자열(`'5'`) → 점 개수 그림(최대 12), `'svg:키'` → `OPTION_SVGS`의 SVG 그림, 그 외 → 이모지 (`'🐱🚌'`처럼 여러 개 가능)
 - 보기 글자 내용만 그림으로 옮기고, 문제의 정답 대상을 그리지 않음 (예: '강아지는 어떻게 짖을까요?'의 소리 보기는 동물 대신 모두 🔊)
-- 토토로 캐릭터는 저작물이라 일반 아이콘으로 대체: 사츠키 👧 · 메이 🧒 · 칸타 👦 · 토토로 🐾
-- 뽀로로 캐릭터도 같은 이유로 일반 동물 이모지로만 표시: 뽀로로·패티 🐧 · 크롱 🦖 · 에디 🦊 · 루피 🦫 · 포비 🐻‍❄️ · 해리 🐦 · 로디 🤖 · 통통이 🐲 · 뽀뽀와 삐삐 👽 (뽀로로와 패티는 같은 보기에 함께 넣지 않음). 캐릭터 설정은 출처로 확인된 것만 출제(확인에 쓴 공식 소개: EBS `home.ebs.co.kr/pororo/etc/1/cast`, 뽀로로파크. 포비 낚시 등 미확인 설정은 제외)
-- 디즈니 캐릭터(피터팬 1953·인어공주 1989 애니메이션 기준)도 일반 이모지로만 표시: 피터팬 👦 · 웬디 👧 · 존 ☂️ · 마이클 👶 · 팅커벨 🧚 · 후크 선장 🏴‍☠️ · 스미 ⚓ / 에리얼 🧜‍♀️ · 플라운더 🐠 · 세바스찬 🦀 · 스커틀 🕊️ · 에릭 왕자 🤴 · 우르술라 🐙 · 트라이튼 왕 👑. 실사판 설정은 섞지 않고, 출처로 확인된 내용만 출제
+- **만화 친구들 16종**은 원작의 생김새를 쓰지 않은 자체 디자인 SVG를 퀴즈와 '나는 누구일까요?'에서 함께 사용 (`'svg:키'`): 토토로 `totoro` · 고양이버스 `catbus` · 메이 `mei` · 뽀로로 `pororo` · 크롱 `crong` · 루피 `loopy` · 에디 `eddy` · 포비 `poby` · 통통이 `tongtong` · 피터팬 `peter` · 팅커벨 `tink` · 후크 선장 `hook` · 에리얼 `ariel` · 세바스찬 `sebastian` · 우르술라 `ursula` · 플라운더 `flounder`. viewBox 240×240 정사각형이고 `<defs>`로 시작하며, `optionImageHtml()`이 그릴 때마다 그라데이션 id에 번호를 붙임(숨겨진 화면의 같은 id를 참조하면 색이 사라짐). 그림을 바꿀 때도 원작의 얼굴·옷차림을 따라 하지 않을 것
+- **퀴즈에만 나오는 만화 친구 13명**도 같은 그림체의 자체 디자인 SVG 사용: 사츠키 `satsuki` · 칸타 `kanta` · 할머니 `granny` · 패티 `petty` · 해리 `harry` · 로디 `rody` · 웬디 `wendy` · 존 `john` · 마이클 `michael` · 스미 `smee` · 스커틀 `scuttle` · 에릭 왕자 `eric` · 트라이튼 왕 `triton`. 특징 소품(마이클의 곰 인형, 존의 모자 등)이 답의 단서가 되는 것은 사용자가 알고 승인함
+- 그림이 없는 뽀로로 캐릭터는 일반 이모지로만 표시: 뽀뽀와 삐삐 👽. 캐릭터 설정은 출처로 확인된 것만 출제(확인에 쓴 공식 소개: EBS `home.ebs.co.kr/pororo/etc/1/cast`, 뽀로로파크. 포비 낚시 등 미확인 설정은 제외)
+- 피터팬은 1953년, 인어공주는 1989년 디즈니 애니메이션 기준으로 출제. 실사판 설정은 섞지 않고, 출처로 확인된 내용만 출제
 - 공룡 이름 보기는 이모지 대신 직접 그린 SVG 그림 15종(`OPTION_SVGS`: trex·triceratops·stegosaurus·brachiosaurus·ankylosaurus·velociraptor·pteranodon·mosasaurus·spinosaurus·parasaurolophus·pachycephalosaurus·compsognathus·maiasaura·iguanodon·diplodocus)을 `'svg:trex'` 형식으로 사용. 새 공룡을 보기에 넣으려면 `OPTION_SVGS`에 같은 스타일(viewBox 0 0 120 80, 오른쪽을 보는 옆모습, 외곽선 #3b3b3b 2px)로 그림을 먼저 추가
 - 알맞은 이모지가 없는 11종은 직접 그린 SVG를 퀴즈와 '나는 누구일까요?'에서 함께 사용: 불가사리 `starfish` · 조개 `clam` · 해파리 `jellyfish` · 소라게 `hermitcrab` · 잠수함 `submarine` · 열기구 `hotairballoon` · 미용사 `hairdresser` · 집배원 `mailcarrier` · 어부 `fisherman` · 치과 의사 `dentist` · 수의사 `veterinarian`. 새 문제 보기에 이 이름이 나오면 이모지 대신 `'svg:키'`로 적을 것
 - 전화번호 보기(119 등)는 숫자 문자열이 점 그림으로 그려지므로 키캡 이모지(`'1️⃣1️⃣9️⃣'`)로 적음
@@ -275,7 +276,7 @@ npm run test:ui             # Playwright UI 모드
 | 안전 | `safety` | **preschool 전용** (PS-151~170·501~520, 상황 → 올바른 행동 고르기: 교통·119/112·화재·지진·낯선 사람·물놀이·전기·약·응급처치. 행동 요령은 출처 확인 후 출제) | 40문제 |
 | 직업 | `job` | **preschool 전용** (PS-171~190·521~540, 하는 일·도구·옷·장소로 직업 맞히기 — 이모지는 🧑‍⚕️ 같은 ZWJ 조합) | 40문제 |
 | 계절과 날씨 | `weather` | **preschool 전용** (PS-191~210·541~560, 사계절·날씨 현상·계절 생활. 기본 문제의 무지개(PS-004)·눈(PS-008)과 겹치지 않게 출제) | 40문제 |
-| 뽀로로 | `pororo` | **preschool 전용** (PS-211~230·561~580, 캐릭터 특징·동물·색·설정. 이미지는 일반 동물 이모지) | 40문제 |
+| 뽀로로 | `pororo` | **preschool 전용** (PS-211~230·561~580, 캐릭터 특징·동물·색·설정. 캐릭터 이미지는 자체 디자인 SVG) | 40문제 |
 | 바다 생물 | `sea` | **preschool 전용** (PS-231~250·581~600, 생물 카테고리의 고래·문어 정답과 겹치지 않게 출제) | 40문제 |
 | 피터팬 | `peterpan` | **preschool 전용** (PS-291~310·601~620, 1953년 디즈니 애니메이션) | 40문제 |
 | 인어공주 | `mermaid` | **preschool 전용** (PS-311~330·621~640, 1989년 디즈니 애니메이션) | 40문제 |
