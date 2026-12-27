@@ -233,6 +233,7 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
       for (const t of WHO_TOPICS) {
         if (t.items.length < WHO_ROUND) bad.push(t.id + ' 대상 부족');
         if (new Set(t.items.map(i => i[1])).size !== t.items.length) bad.push(t.id + ' 이미지 중복');
+        if (new Set(t.items.map(i => i[2])).size !== t.items.length) bad.push(t.id + ' 첫 힌트 중복');
         if (new Set(t.items.map(i => i[5])).size !== t.items.length) bad.push(t.id + ' 마지막 힌트 중복');
         for (const [name, img, ...clues] of t.items) {
           if (clues.length !== 4) bad.push(name + ' 힌트 수');
@@ -242,7 +243,7 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
       }
       return bad;
     })()`));
-    // expect: 카드는 주제마다 8종 이상, 힌트는 4개이고 정답 이름이 드러나지 않는다
+    // expect: 카드는 주제마다 8종 이상, 힌트는 4개이고 정답 이름이 드러나지 않는다. 첫 힌트와 마지막 힌트는 주제 안에서 서로 다르다
     expect(bad).toEqual([]);
   });
 
