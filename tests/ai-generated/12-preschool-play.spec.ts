@@ -20,7 +20,7 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
     await page.locator('#btn-profile-next').click();
     await expect(page.locator('.mode-card[data-id="all"]')).toBeVisible();
   }
-  async function startPlay(page: any, mode: 'memory' | 'whoami', chips: string[] = []) {
+  async function startPlay(page: any, mode: 'memory' | 'whoami' | 'listen', chips: string[] = []) {
     await openModes(page);
     await page.locator(`.mode-card[data-id="${mode}"]`).click();
     for (const chip of chips) await page.locator('.play-chip', { hasText: chip }).click();
@@ -34,8 +34,8 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
   test('TC-96: 놀이 모드는 미취학 프로필의 PC 화면에서만 표시', async ({ page }) => {
     // 1. PC 화면에서 미취학아동 모드 선택 화면을 연다
     await openModes(page);
-    // expect: 기존 3개 모드와 함께 놀이 2개가 보인다
-    await expect(page.locator('.mode-card:visible')).toHaveCount(5);
+    // expect: 기존 3개 모드와 함께 놀이 3개가 보인다
+    await expect(page.locator('.mode-card:visible')).toHaveCount(6);
     await page.locator('.mode-card[data-id="memory"]').click();
     await expect(page.locator('#play-section')).toBeVisible();
 
@@ -224,6 +224,107 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
       .toEqual({ 'whoami-sea': { stars: 3, value: 28 } });
   });
 
+  // 듣고 찾기: 지금 문제의 정답 위치(들은 차례)와 오답 위치
+  const listenTiles = (page: any): Promise<{ right: number[]; wrong: number[] }> => page.evaluate(() => eval(`(() => {
+    const q = listenState.questions[listenState.index];
+    const right = q.targets.map(t => q.tiles.indexOf(t));
+    return { right, wrong: q.tiles.map((_, i) => i).filter(i => !right.includes(i)) };
+  })()`));
+  const tile = (page: any, i: number) => page.locator('.listen-tile').nth(i);
+
+  test('TC-103: 듣고 찾기 - 이름을 숨기고, 틀리면 다시 들려주며, 10문제를 풀면 결과 저장', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as any;
+      w.__spoken = [];
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+        speak: (u: any) => w.__spoken.push(u.text), cancel() {}, getVoices: () => [], addEventListener() {},
+      } });
+    });
+    const spoken = (): Promise<string[]> => page.evaluate(() => (window as any).__spoken);
+
+    // 1. 동물 · 쉬움으로 시작한다
+    await startPlay(page, 'listen', ['동물', '쉬움']);
+    // expect: 그림 6개가 이름 없이 보이고, 찾을 그림을 말로 들려준다
+    await expect(page.locator('.listen-tile')).toHaveCount(6);
+    await expect(page.locator('.listen-name')).toHaveText(['', '', '', '', '', '']);
+    const target: string = await page.evaluate(() => eval('listenState.questions[0].targets[0][0]'));
+    const first = (await spoken()).at(-1)!;
+    expect(first).toMatch(new RegExp(`^${target}[을를] 찾아보세요!$`));
+
+    // 2. '글자 보기'를 눌렀다가 다시 누른다
+    await page.getByRole('button', { name: '🔤 글자 보기' }).click();
+    await expect(page.locator('#listen-msg')).toHaveText(first);
+    await page.getByRole('button', { name: '🔤 글자 보기' }).click();
+    await expect(page.locator('#listen-msg')).not.toContainText(target);
+
+    // 3. 틀린 그림을 누른다
+    let t = await listenTiles(page);
+    await tile(page, t.wrong[0]).click();
+    // expect: 그 그림은 다시 누를 수 없고 문제를 다시 들려준다
+    await expect(tile(page, t.wrong[0])).toBeDisabled();
+    await expect(page.locator('#listen-misses')).toHaveText('틀린 횟수 1번');
+    expect((await spoken()).at(-1)).toBe(`다시 들어 보세요. ${first}`);
+
+    // 4. 10문제를 모두 찾는다
+    for (let i = 0; i < 10; i++) {
+      await expect(page.locator('#listen-progress')).toHaveText(`${i + 1} / 10`);
+      t = await listenTiles(page);
+      await tile(page, t.right[0]).click();
+      // expect: 찾은 그림에는 이름이 나타난다
+      await expect(page.locator('.listen-tile.found .listen-name')).toBeVisible();
+      if (i < 9) await page.evaluate(() => eval('clearTimeout(playTimer); listenState.index++; renderListen()'));
+    }
+    // expect: 별과 최고 기록이 나오고 놀이 기록에만 저장된다
+    await expect(page.getByText('10문제를 푸는 동안 1번 틀렸어요.')).toBeVisible();
+    await expect(page.getByRole('img', { name: '별 3개 중 3개' })).toBeVisible();
+    expect(await page.evaluate(() => [localStorage.getItem('quiz_play_best'), localStorage.getItem('quiz_game_history')]))
+      .toEqual([JSON.stringify({ 'listen-easy': { stars: 3, value: 1 } }), null]);
+  });
+
+  test('TC-104: 듣고 찾기 - 어려움은 들은 차례대로 눌러야 한다', async ({ page }) => {
+    await startPlay(page, 'listen', ['어려움']);
+    await expect(page.locator('.listen-tile')).toHaveCount(18);
+    const { right } = await listenTiles(page);
+
+    // 1. 두 번째로 들은 그림을 먼저 누른다
+    await tile(page, right[1]).click();
+    // expect: 차례가 다르다고 알려 주고, 그림은 다시 누를 수 있다
+    await expect(page.locator('#listen-msg')).toContainText('차례가 달라요');
+    await expect(tile(page, right[1])).toBeEnabled();
+    await expect(page.locator('.listen-slot.done')).toHaveCount(0);
+
+    // 2. 차례대로 세 개를 누른다
+    for (const i of right) await tile(page, i).click();
+    // expect: 세 칸이 모두 채워지고 저절로 다음 문제로 넘어간다
+    await expect(page.locator('.listen-slot.done')).toHaveCount(3);
+    await expect(page.locator('#listen-progress')).toHaveText('2 / 10');
+  });
+
+  test('TC-105: 듣고 찾기 - 모든 주제와 난이도에서 그림 수가 맞고 헷갈리는 그림이 함께 나오지 않는다', async ({ page }) => {
+    const bad: string[] = await page.evaluate(() => eval(`(() => {
+      const bad = [];
+      gameState.profile = 'preschool';
+      for (const topic of ['all', ...WHO_TOPICS.map(t => t.id)]) for (const level of LISTEN_LEVELS) for (let n = 0; n < 15; n++) {
+        Object.assign(playSetup, { topic, level: level.id });
+        initListen();
+        const own = topic === 'all' ? null : WHO_TOPICS.find(t => t.id === topic).items;
+        listenState.questions.forEach((q, i) => {
+          const at = topic + ' ' + level.id + ' ' + (i + 1), names = q.tiles.map(t => t[0]);
+          if (names.length !== level.rounds[i]) bad.push(at + ' 그림 수 ' + names.length);
+          if (new Set(names).size !== names.length) bad.push(at + ' 같은 그림');
+          if (q.targets.length !== level.targets || !q.targets.every(t => q.tiles.includes(t))) bad.push(at + ' 정답 없음');
+          if (own && !q.targets.every(t => own.includes(t))) bad.push(at + ' 다른 주제 정답');
+          names.forEach((a, x) => names.slice(x + 1).forEach(b => { if (clashes(a, b)) bad.push(at + ' ' + a + '/' + b); }));
+        });
+      }
+      const known = new Set(WHO_TOPICS.flatMap(t => t.items.map(i => i[0])));
+      LISTEN_CLASH.flat().forEach(n => { if (!known.has(n)) bad.push('없는 이름 ' + n); });
+      stopSpeech();
+      return [...new Set(bad)].slice(0, 20);
+    })()`));
+    expect(bad).toEqual([]);
+  });
+
   test('TC-100: 놀이 데이터 검사 - 카드 그림과 힌트', async ({ page }) => {
     const bad: string[] = await page.evaluate(() => eval(`(() => {
       const bad = [];
@@ -260,7 +361,7 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
     for (const viewport of [{ width: 1920, height: 945 }, { width: 1280, height: 585 }, { width: 1024, height: 640 }]) {
       await page.setViewportSize(viewport);
       await openModes(page);
-      for (const mode of ['memory', 'whoami']) {
+      for (const mode of ['memory', 'whoami', 'listen']) {
         await page.locator(`.mode-card[data-id="${mode}"]`).click();
         await fits(`${viewport.width} ${mode} 설정`);
       }
@@ -280,6 +381,14 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
           await page.evaluate(() => eval('nextWho()'));
         }
         await fits(`${viewport.width} 결과`);
+      }
+      for (const level of ['easy', 'normal', 'hard']) {
+        await page.evaluate(l => eval(`gameState.mode = 'listen'; playSetup.topic = 'all'; playSetup.level = '${l}'; startGame()`), level);
+        for (const i of [0, 3, 9]) {
+          // 그림을 모두 찾은 것처럼 이름까지 표시한 상태로 확인
+          await page.evaluate(n => eval(`listenState.index = ${n}; renderListen(); document.querySelectorAll('.listen-tile').forEach((el, k) => { el.classList.add('found'); el.querySelector('.listen-name').textContent = listenState.questions[${n}].tiles[k][0]; })`), i);
+          await fits(`${viewport.width} 듣고 찾기 ${level} ${i + 1}`);
+        }
       }
     }
   });

@@ -1933,7 +1933,7 @@
     @media (min-width: 1024px) {
       .mode-card.play-card { display: flex; border-style: dashed; }
       .mode-card.play-card.selected { border-style: solid; }
-      .mode-grid.has-play { max-width: 860px; grid-template-columns: repeat(5, 1fr); }
+      .mode-grid.has-play { max-width: 1040px; grid-template-columns: repeat(6, 1fr); }
       #play-section.show { display: block; }
     }
 
@@ -1956,7 +1956,7 @@
     .play-best { min-height: 1.5em; font-weight: 700; color: var(--color-text-sub); }
 
     /* 놀이 화면 공통 */
-    #memory-screen, #whoami-screen, #play-result-screen { padding: 16px 24px; }
+    #memory-screen, #whoami-screen, #listen-screen, #play-result-screen { padding: 16px 24px; }
     .play-top {
       width: 100%; max-width: 1360px;
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -2062,6 +2062,42 @@
     .who-opt.wrong { opacity: 0.35; cursor: default; }
     .who-opt.right { border-color: var(--color-correct); background: #f1f8e9; opacity: 1; }
     .who-opt:disabled { cursor: default; }
+
+    /* 듣고 찾기 — 그림 칸 크기는 화면 너비·높이 중 작은 쪽에 맞춤 */
+    .listen-bar { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 64px; }
+    .listen-slots { display: flex; gap: 10px; }
+    .listen-slot {
+      width: 60px; height: 60px; border-radius: var(--radius-btn);
+      border: 3px dashed var(--color-border); background: var(--color-card);
+      display: grid; place-items: center; font-size: 1.5rem; font-weight: 900; color: #9e9e9e;
+    }
+    .listen-slot.done { border: 3px solid var(--color-correct); background: #f1f8e9; }
+    .listen-slot .opt-img { margin: 0; font-size: 1.7rem; white-space: nowrap; }
+    .listen-slot .opt-svg svg { width: 48px; height: 48px; }
+    .listen-msg { min-height: 1.6em; margin: 8px 0; font-size: 1.1rem; font-weight: 700; text-align: center; word-break: keep-all; }
+    .listen-board {
+      --gap: 12px;
+      --w: min(210px,
+        calc((100vw - 64px - (var(--cols) - 1) * var(--gap)) / var(--cols)),
+        calc((100vh - 236px - (var(--rows) - 1) * var(--gap)) / var(--rows)));
+      display: grid; gap: var(--gap);
+      grid-template-columns: repeat(var(--cols), var(--w));
+      margin: auto;
+    }
+    .listen-tile {
+      font: inherit; padding: 0; width: var(--w); height: var(--w); min-width: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: var(--color-card); border: 3px solid var(--color-border);
+      border-radius: var(--radius-card); box-shadow: var(--shadow-card); cursor: pointer;
+    }
+    .listen-tile:hover:not(:disabled) { border-color: var(--color-primary); }
+    .listen-tile:focus-visible { outline: 4px solid var(--color-accent); outline-offset: 2px; }
+    .listen-tile .opt-img { margin: 0; font-size: calc(var(--w) * 0.5); line-height: 1.15; white-space: nowrap; }
+    .listen-tile .opt-svg svg { width: calc(var(--w) * 0.78); height: calc(var(--w) * 0.62); }
+    .listen-name { display: none; font-weight: 700; color: var(--color-text); font-size: clamp(0.7rem, calc(var(--w) * 0.11), 1.2rem); white-space: nowrap; letter-spacing: -0.03em; }
+    .listen-tile.found { border-color: var(--color-correct); background: #f1f8e9; cursor: default; }
+    .listen-tile.found .listen-name { display: block; }
+    .listen-tile.wrong { opacity: 0.3; cursor: default; }
 
     /* 놀이 결과 */
     .play-result {
@@ -2399,6 +2435,25 @@
       </div>
       <div class="who-options" id="who-options"></div>
     </div>
+  </section>
+
+  <!-- 놀이: 듣고 찾기 (미취학 · PC 전용) -->
+  <section id="listen-screen" class="screen">
+    <div class="play-top">
+      <span class="play-title" id="listen-title"></span>
+      <div class="play-info">
+        <span class="play-pill" id="listen-progress"></span>
+        <span class="play-pill" id="listen-misses"></span>
+      </div>
+      <button class="play-btn" onclick="showScreen('category-screen')">← 그만하기</button>
+    </div>
+    <div class="listen-bar">
+      <button class="play-btn main" onclick="speakListen()">🔊 다시 듣기</button>
+      <div class="listen-slots" id="listen-slots"></div>
+      <button class="play-btn" id="listen-text-btn" aria-pressed="false" onclick="toggleListenText()">🔤 글자 보기</button>
+    </div>
+    <p class="listen-msg" id="listen-msg" aria-live="polite"></p>
+    <div class="listen-board" id="listen-board"></div>
   </section>
 
   <!-- 놀이 결과 (미취학 · PC 전용) -->
@@ -9304,6 +9359,7 @@
         case 'dashboard-screen': initDashboard(); break;
         case 'memory-screen':    initMemory();    break;
         case 'whoami-screen':    initWhoami();    break;
+        case 'listen-screen':    initListen();    break;
       }
     }
 
@@ -9504,6 +9560,7 @@
     const PLAY_MODES = [
       { id: 'memory', icon: '🃏', label: '짝 맞추기',        desc: '같은 그림 찾기' },
       { id: 'whoami', icon: '🕵️', label: '나는 누구일까요?', desc: '힌트 듣고 맞히기' },
+      { id: 'listen', icon: '👂', label: '듣고 찾기',        desc: '말을 듣고 그림 찾기' },
     ];
     const isPlayMode = mode => PLAY_MODES.some(m => m.id === mode);
     const isPcScreen = () => window.matchMedia('(min-width: 1024px)').matches;
@@ -9665,7 +9722,7 @@
     const WHO_OPTIONS = 8;   // 보기 그림 수
 
     // 마지막으로 고른 설정 (한 판 더 할 때 유지)
-    const playSetup = { theme: 'forest', size: 'easy', players: 1, topic: 'all' };
+    const playSetup = { theme: 'forest', size: 'easy', players: 1, topic: 'all', level: 'easy' };
 
     function getPlayBest() {
       try { return JSON.parse(localStorage.getItem(STORAGE_PLAY)) || {}; }
@@ -9710,6 +9767,11 @@
         }
         const b = getPlayBest()[`memory-${playSetup.size}`];
         best = playSetup.players === 1 && b ? `🏆 최고 기록: ${b.value}번 만에 성공 ${'⭐'.repeat(b.stars)}` : '';
+      } else if (mode === 'listen') {
+        html = row('주제', 'topic', [['all', '✨ 모두 섞기'], ...WHO_TOPICS.map(t => [t.id, `${t.icon} ${t.label}`])])
+             + row('난이도', 'level', LISTEN_LEVELS.map(l => [l.id, l.label]));
+        const b = getPlayBest()[`listen-${playSetup.level}`];
+        best = b ? `🏆 최고 기록: ${b.value === 0 ? '한 번도 안 틀렸어요' : `${b.value}번 틀림`} ${'⭐'.repeat(b.stars)}` : '';
       } else {
         html = row('주제', 'topic', [['all', '✨ 모두 섞기'], ...WHO_TOPICS.map(t => [t.id, `${t.icon} ${t.label}`])]);
         const b = getPlayBest()[`whoami-${playSetup.topic}`];
@@ -9730,13 +9792,13 @@
     const MATCH_CHIME = [659.25, 783.99, 1046.5];  // 딩(미) 동(솔) 댕(높은 도)
     let audioCtx = null;
 
-    function playMatchChime() {
+    function playMatchChime(notes = MATCH_CHIME) {
       try {
         audioCtx = audioCtx || new AudioContext();
         if (audioCtx.state === 'suspended') audioCtx.resume();
-        MATCH_CHIME.forEach((freq, i) => {
+        notes.forEach((freq, i) => {
           const start  = audioCtx.currentTime + i * 0.13;
-          const length = i === MATCH_CHIME.length - 1 ? 0.45 : 0.25;  // 마지막 '댕'만 조금 길게
+          const length = i === notes.length - 1 ? 0.45 : 0.25;  // 마지막 '댕'만 조금 길게
           const osc    = audioCtx.createOscillator();
           const gain   = audioCtx.createGain();
           osc.type = 'triangle';
@@ -9981,6 +10043,170 @@
       const stars  = st.stars >= max * 0.6 ? 3 : st.stars >= max * 0.4 ? 2 : 1;
       const isBest = savePlayBest(`whoami-${playSetup.topic}`, stars, st.stars, false);
       showPlayResult({ stars, title: '모두 맞혔어요!', desc: `별을 ${max}개 중에서 ${st.stars}개 모았어요.`, isBest });
+    }
+
+    /* ── 듣고 찾기 ── */
+    // rounds: 문제별 그림 수. targets: 한 문제에서 찾을 그림 수. ordered: 들은 차례대로 눌러야 함
+    const LISTEN_LEVELS = [
+      { id: 'easy',   label: '쉬움 · 1개 찾기',          targets: 1, ordered: false, rounds: [6, 6, 6, 8, 8, 8, 12, 12, 12, 12] },
+      { id: 'normal', label: '보통 · 2개 찾기',          targets: 2, ordered: false, rounds: [12, 12, 12, 12, 12, 18, 18, 18, 18, 18] },
+      { id: 'hard',   label: '어려움 · 3개 차례대로 찾기', targets: 3, ordered: true,  rounds: [18, 18, 18, 18, 18, 24, 24, 24, 24, 24] },
+    ];
+    const LISTEN_COLS = { 6: 3, 8: 4, 12: 6, 18: 6, 24: 8 };
+
+    // 그림이나 이름이 비슷해 헷갈리므로 한 화면에 함께 내지 않는 묶음
+    const LISTEN_CLASH = [
+      ['거북', '바다거북'], ['펭귄', '뽀로로'], ['게', '세바스찬', '소라게'], ['고양이', '고양이버스'], ['버스', '고양이버스'],
+      ['강아지', '수의사'], ['의사', '치과 의사', '수의사'], ['티라노사우루스', '크롱'],
+    ];
+    const clashes = (a, b) => LISTEN_CLASH.some(group => group.includes(a) && group.includes(b));
+
+    let listenState = null;
+
+    // list에서 앞에서부터, chosen과 이름이 같거나 헷갈리는 것을 빼고 count개가 될 때까지 채움
+    function fillWithoutClash(chosen, list, count) {
+      for (const item of list) {
+        if (chosen.length >= count) break;
+        if (!chosen.some(c => c[0] === item[0] || clashes(c[0], item[0]))) chosen.push(item);
+      }
+      return chosen;
+    }
+
+    function initListen() {
+      const level  = LISTEN_LEVELS.find(l => l.id === playSetup.level);
+      const topic  = WHO_TOPICS.find(t => t.id === playSetup.topic);
+      const all    = WHO_TOPICS.flatMap(t => t.items);
+      const pool   = topic ? topic.items : all;
+      let queue    = [];   // 정답 후보: 모두 한 번씩 낸 뒤에 다시 섞음
+      const questions = level.rounds.map(count => {
+        if (queue.length < pool.length / 2) queue.push(...shuffle(pool.filter(i => !queue.includes(i))));
+        const targets = fillWithoutClash([], queue, level.targets);
+        queue = queue.filter(i => !targets.includes(i));
+        // 고른 주제의 그림을 먼저 쓰고, 모자라면 다른 주제로 채움
+        const tiles = fillWithoutClash([...targets], [...shuffle(pool), ...shuffle(all)], count);
+        return { targets, tiles: shuffle(tiles) };
+      });
+      listenState = { level, questions, index: 0, found: [], misses: 0, showText: false, locked: false };
+      document.getElementById('listen-title').textContent =
+        `👂 ${topic ? `${topic.icon} ${topic.label}` : '✨ 모두 섞기'} · ${level.label}`;
+      renderListen();
+    }
+
+    // '코끼리를 찾아보세요!' / '문어, 그리고 버스를 찾아보세요!' / '사자, 로켓, 요리사를 차례대로 찾아보세요!'
+    function listenSentence() {
+      const { level, questions, index, found } = listenState;
+      const names = questions[index].targets.map(t => t[0]).filter(n => level.ordered || !found.includes(n));
+      const last  = names[names.length - 1];
+      const code  = last.charCodeAt(last.length - 1) - 0xAC00;
+      const list  = names.length === 2 && !level.ordered ? names.join(', 그리고 ') : names.join(', ');
+      return `${list}${code % 28 === 0 ? '를' : '을'} ${level.ordered ? '차례대로 ' : ''}찾아보세요!`;
+    }
+
+    function speakListen(prefix = '') {
+      if (!listenState.locked) speakText(prefix + listenSentence());
+    }
+
+    function setListenMessage(text) {
+      document.getElementById('listen-msg').textContent = listenState.showText ? listenSentence() : text;
+    }
+
+    function toggleListenText() {
+      const st = listenState;
+      if (st.locked) return;
+      st.showText = !st.showText;
+      document.getElementById('listen-text-btn').setAttribute('aria-pressed', String(st.showText));
+      setListenMessage('잘 듣고 그림을 찾아보세요.');
+    }
+
+    function renderListen() {
+      const st = listenState;
+      const q  = st.questions[st.index];
+      st.found  = [];
+      st.locked = false;
+      const cols  = LISTEN_COLS[q.tiles.length];
+      const board = document.getElementById('listen-board');
+      board.style.setProperty('--cols', cols);
+      board.style.setProperty('--rows', q.tiles.length / cols);
+      // 찾기 전에는 이름을 넣지 않음
+      board.innerHTML = q.tiles.map(([, img], i) =>
+        `<button class="listen-tile" aria-label="${i + 1}번 그림">${optionImageHtml(img)}<span class="listen-name"></span></button>`).join('');
+      board.querySelectorAll('.listen-tile').forEach((el, i) => el.addEventListener('click', () => pickListen(i)));
+      document.getElementById('listen-text-btn').setAttribute('aria-pressed', String(st.showText));
+      updateListen();
+      setListenMessage('잘 듣고 그림을 찾아보세요.');
+      speakListen();
+    }
+
+    function updateListen() {
+      const st = listenState;
+      const { targets } = st.questions[st.index];
+      document.getElementById('listen-progress').textContent = `${st.index + 1} / ${st.questions.length}`;
+      document.getElementById('listen-misses').textContent   = `틀린 횟수 ${st.misses}번`;
+      document.getElementById('listen-slots').innerHTML = targets.map((_, i) => {
+        const item = targets.find(t => t[0] === st.found[i]);
+        return item ? `<span class="listen-slot done">${optionImageHtml(item[1])}</span>`
+                    : `<span class="listen-slot">${st.level.ordered ? i + 1 : '?'}</span>`;
+      }).join('');
+    }
+
+    function pickListen(i) {
+      const st = listenState;
+      const q  = st.questions[st.index];
+      const [name] = q.tiles[i];
+      if (st.locked || st.found.includes(name)) return;
+      const tile    = document.querySelectorAll('.listen-tile')[i];
+      const isTarget = q.targets.some(t => t[0] === name);
+
+      if (!isTarget) {
+        st.misses++;
+        tile.classList.add('wrong');
+        tile.disabled = true;
+        updateListen();
+        setListenMessage('아쉬워요! 다시 잘 들어 보세요.');
+        speakListen('다시 들어 보세요. ');
+        return;
+      }
+      if (st.level.ordered && q.targets[st.found.length][0] !== name) {
+        st.misses++;
+        updateListen();
+        setListenMessage('차례가 달라요! 들은 순서대로 눌러 보세요.');
+        speakListen('차례가 달라요. ');
+        return;
+      }
+
+      st.found.push(name);
+      tile.classList.add('found');
+      tile.setAttribute('aria-label', `${name}, 찾았어요`);
+      tile.querySelector('.listen-name').textContent = name;
+      vibrate(40);
+      updateListen();
+      if (st.found.length < q.targets.length) {
+        playMatchChime([MATCH_CHIME[0]]);  // 하나 찾을 때는 '딩'
+        setListenMessage(st.level.ordered ? '좋아요! 다음 그림은 무엇일까요?' : '좋아요! 하나 더 찾아보세요.');
+        return;
+      }
+      st.locked = true;
+      stopSpeech();
+      playMatchChime();
+      document.getElementById('listen-msg').textContent = `찾았어요! ${st.found.join(', ')}`;
+      playTimer = setTimeout(() => {
+        if (st.index + 1 < st.questions.length) {
+          st.index++;
+          renderListen();
+        } else {
+          finishListen();
+        }
+      }, 1400);
+    }
+
+    function finishListen() {
+      const { level, misses, questions } = listenState;
+      const stars  = misses <= 1 ? 3 : misses <= 5 ? 2 : 1;
+      const isBest = savePlayBest(`listen-${level.id}`, stars, misses, true);
+      showPlayResult({
+        stars, title: '모두 찾았어요!', isBest,
+        desc: misses === 0 ? `한 번도 틀리지 않고 ${questions.length}문제를 풀었어요!` : `${questions.length}문제를 푸는 동안 ${misses}번 틀렸어요.`,
+      });
     }
 
     /* ── 놀이 결과 ── */
