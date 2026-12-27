@@ -165,10 +165,24 @@ test.describe('미취학아동 프로필 퀴즈 (Preschool Profile Quiz)', () =>
     // expect: 공룡 이름이 보기인 문제는 보기 이미지가 모두 등록된 그림(OPTION_SVGS)을 가리킨다
     const missing: string[] = await page.evaluate(() => {
       const svgs = eval('OPTION_SVGS');
-      return eval('QUESTIONS').filter((q: any) => q.category === 'dinosaur' && (/(사우루스|케라톱스)/.test(q.options.join()) || q.optionImages.some((x: string) => x.startsWith('svg:'))))
+      return eval('QUESTIONS').filter((q: any) => q.category === 'dinosaur' && /(사우루스|케라톱스)/.test(q.options.join()))
         .flatMap((q: any) => q.optionImages.filter((x: string) => !x.startsWith('svg:') || !svgs[x.slice(4)]).map((x: string) => q.id + ' ' + x));
     });
     expect(missing).toEqual([]);
+
+    // expect: 퀴즈와 '나는 누구일까요?'의 'svg:' 이미지가 모두 등록되어 있고, 직접 그린 11종은 두 곳에서 같은 그림을 쓴다
+    const bad: string[] = await page.evaluate(() => eval(`(() => {
+      const used = QUESTIONS.filter(q => q.optionImages).flatMap(q => q.options.map((o, i) => [o, q.optionImages[i]]));
+      const items = WHO_TOPICS.flatMap(t => t.items.map(i => [i[0], i[1]]));
+      const drawn = new Map(items.filter(([n]) => ['불가사리','조개','해파리','소라게','잠수함','열기구','미용사','집배원','어부','치과 의사','수의사'].includes(n)));
+      return [
+        ...[...used, ...items].filter(([, x]) => x.startsWith('svg:') && !OPTION_SVGS[x.slice(4)]).map(([n]) => n + ' 그림 없음'),
+        ...[...drawn].filter(([, x]) => !x.startsWith('svg:')).map(([n]) => n + ' 이모지'),
+        ...used.filter(([n, x]) => drawn.has(n) && drawn.get(n) !== x).map(([n]) => n + ' 그림 다름'),
+        ...(drawn.size === 11 ? [] : ['개수 ' + drawn.size]),
+      ];
+    })()`));
+    expect(bad).toEqual([]);
   });
 
   test('TC-85: 미취학아동 외 프로필은 보기 이미지 없음', async ({ page }) => {

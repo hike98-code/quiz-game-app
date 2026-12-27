@@ -246,6 +246,7 @@ npm run test:ui             # Playwright UI 모드
 - 뽀로로 캐릭터도 같은 이유로 일반 동물 이모지로만 표시: 뽀로로·패티 🐧 · 크롱 🦖 · 에디 🦊 · 루피 🦫 · 포비 🐻‍❄️ · 해리 🐦 · 로디 🤖 · 통통이 🐲 · 뽀뽀와 삐삐 👽 (뽀로로와 패티는 같은 보기에 함께 넣지 않음). 캐릭터 설정은 출처로 확인된 것만 출제(확인에 쓴 공식 소개: EBS `home.ebs.co.kr/pororo/etc/1/cast`, 뽀로로파크. 포비 낚시 등 미확인 설정은 제외)
 - 디즈니 캐릭터(피터팬 1953·인어공주 1989 애니메이션 기준)도 일반 이모지로만 표시: 피터팬 👦 · 웬디 👧 · 존 ☂️ · 마이클 👶 · 팅커벨 🧚 · 후크 선장 🏴‍☠️ · 스미 ⚓ / 에리얼 🧜‍♀️ · 플라운더 🐠 · 세바스찬 🦀 · 스커틀 🕊️ · 에릭 왕자 🤴 · 우르술라 🐙 · 트라이튼 왕 👑. 실사판 설정은 섞지 않고, 출처로 확인된 내용만 출제
 - 공룡 이름 보기는 이모지 대신 직접 그린 SVG 그림 15종(`OPTION_SVGS`: trex·triceratops·stegosaurus·brachiosaurus·ankylosaurus·velociraptor·pteranodon·mosasaurus·spinosaurus·parasaurolophus·pachycephalosaurus·compsognathus·maiasaura·iguanodon·diplodocus)을 `'svg:trex'` 형식으로 사용. 새 공룡을 보기에 넣으려면 `OPTION_SVGS`에 같은 스타일(viewBox 0 0 120 80, 오른쪽을 보는 옆모습, 외곽선 #3b3b3b 2px)로 그림을 먼저 추가
+- 알맞은 이모지가 없는 11종은 직접 그린 SVG를 퀴즈와 '나는 누구일까요?'에서 함께 사용: 불가사리 `starfish` · 조개 `clam` · 해파리 `jellyfish` · 소라게 `hermitcrab` · 잠수함 `submarine` · 열기구 `hotairballoon` · 미용사 `hairdresser` · 집배원 `mailcarrier` · 어부 `fisherman` · 치과 의사 `dentist` · 수의사 `veterinarian`. 새 문제 보기에 이 이름이 나오면 이모지 대신 `'svg:키'`로 적을 것
 - 전화번호 보기(119 등)는 숫자 문자열이 점 그림으로 그려지므로 키캡 이모지(`'1️⃣1️⃣9️⃣'`)로 적음
 - 행동을 고르는 문제(안전)는 정답 보기만 길어 보이지 않게 보기 글자 길이를 비슷하게 맞춤
 - 국기 이모지는 Windows에서 글자(KR 등)로 보이므로 사용하지 않음. 지리 문제의 나라·지역은 정해 둔 이모지로 통일: 대한민국 🐯 · 일본 🗾 · 미국 🗽 · 중국 🥟 · 프랑스 🥐 · 이집트 🐫 · 호주 🏄 · 서울 🏯 · 부산 🌉 · 대전 🚄 · 제주도 🌴 · 독도 🪨 · 이탈리아 🛵 · 네덜란드 🚲 · 몽골 🐎 · 영국 💂 · 아프리카 🥁
