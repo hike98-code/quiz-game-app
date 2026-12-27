@@ -1947,6 +1947,7 @@
     }
     .play-chip:hover { border-color: var(--color-primary); }
     .play-chip[aria-pressed="true"] { border-color: var(--color-primary); background: #e8eaf6; }
+    .play-note { margin-bottom: 8px; color: var(--color-text-sub); }
     .play-best { min-height: 1.5em; font-weight: 700; color: var(--color-text-sub); }
 
     /* 놀이 화면 공통 */
@@ -9549,6 +9550,8 @@
       { id: 'easy',   label: '쉬움 8장',    pairs: 4, cols: 4, rows: 2 },
       { id: 'normal', label: '보통 12장',   pairs: 6, cols: 6, rows: 2 },
       { id: 'hard',   label: '어려움 16장', pairs: 8, cols: 8, rows: 2 },
+      { id: 'expert', label: '도전 24장',   pairs: 12, cols: 8, rows: 3 },
+      { id: 'master', label: '최강 32장',   pairs: 16, cols: 8, rows: 4 },
     ];
     const MEMORY_PLAYERS = ['🐰 토끼', '🐻 곰'];
 
@@ -9696,6 +9699,10 @@
         html = row('그림', 'theme', [...MEMORY_THEMES.map(t => [t.id, `${t.icon} ${t.label}`]), ['mix', '✨ 모두 섞기']])
              + row('카드 수', 'size', MEMORY_SIZES.map(s => [s.id, s.label]))
              + row('인원', 'players', [[1, '🙂 혼자'], [2, '👫 둘이 번갈아']]);
+        const theme = MEMORY_THEMES.find(t => t.id === playSetup.theme);
+        if (theme && MEMORY_SIZES.find(s => s.id === playSetup.size).pairs > theme.cards.length) {
+          html += `<p class="play-note">💡 카드가 많아서 ${theme.label} 그림과 다른 주제 그림이 함께 나와요.</p>`;
+        }
         const b = getPlayBest()[`memory-${playSetup.size}`];
         best = playSetup.players === 1 && b ? `🏆 최고 기록: ${b.value}번 만에 성공 ${'⭐'.repeat(b.stars)}` : '';
       } else {
@@ -9714,6 +9721,31 @@
       });
     }
 
+    /* ── 효과음 (음원 파일 없이 Web Audio로 생성) ── */
+    const MATCH_CHIME = [659.25, 783.99, 1046.5];  // 딩(미) 동(솔) 댕(높은 도)
+    let audioCtx = null;
+
+    function playMatchChime() {
+      try {
+        audioCtx = audioCtx || new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        MATCH_CHIME.forEach((freq, i) => {
+          const start  = audioCtx.currentTime + i * 0.13;
+          const length = i === MATCH_CHIME.length - 1 ? 0.45 : 0.25;  // 마지막 '댕'만 조금 길게
+          const osc    = audioCtx.createOscillator();
+          const gain   = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.35, start + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + length);
+        });
+      } catch (_) {}  // 소리를 낼 수 없는 환경에서도 놀이는 계속
+    }
+
     /* ── 그림 짝 맞추기 ── */
     let memoryState = null;
 
@@ -9721,8 +9753,9 @@
       const size = MEMORY_SIZES.find(s => s.id === playSetup.size);
       const mix  = playSetup.theme === 'mix';
       const theme = MEMORY_THEMES.find(t => t.id === playSetup.theme);
-      const pool = mix ? MEMORY_THEMES.flatMap(t => t.cards) : theme.cards;
-      const picks = shuffle(pool).slice(0, size.pairs);
+      const others = MEMORY_THEMES.filter(t => t !== theme).flatMap(t => t.cards);
+      // 고른 주제의 그림을 먼저 쓰고, 모자라면(24장·32장) 다른 주제의 그림으로 채움
+      const picks = [...(mix ? [] : shuffle(theme.cards)), ...shuffle(others)].slice(0, size.pairs);
 
       memoryState = {
         size,
@@ -9796,11 +9829,11 @@
         vibrate(40);
         updateMemoryInfo();
         const done = st.cards.every(c => c.matched);
-        // '짝을'은 Windows 음성에서 '작을'처럼 들려 읽는 말에는 쓰지 않음
-        speakText(`${card.name}! 같은 그림을 찾았어요.${!done && playSetup.players === 2 ? ' 한 번 더 하세요.' : ''}`);
+        stopSpeech();  // 안내 말이 남아 있으면 끊고 효과음만
+        playMatchChime();
         if (done) {
           st.locked = true;
-          playTimer = setTimeout(finishMemory, 1800);
+          playTimer = setTimeout(finishMemory, 1000);
         }
       } else {
         st.locked = true;

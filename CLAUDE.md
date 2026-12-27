@@ -37,7 +37,7 @@ npm run test:ui             # Playwright UI 모드
 - `playwright.config.ts`: `webServer`가 `python -m http.server 8765`를 자동 기동(`reuseExistingServer: true`) — 별도 서버 실행 불필요. `baseURL`은 `http://localhost:8765`, 뷰포트는 모바일 크기(390×844) 고정.
 - 테스트 스위트 2벌 공존:
   - `tests/quiz.spec.ts` — 초기 작성된 단일 파일 스위트(10 TC)
-  - `tests/ai-generated/`(`01-home-screen.spec.ts` ~ `12-preschool-play.spec.ts`, 총 101 TC) — `specs/quiz-app-test-plan.md` 테스트 계획서를 기반으로 화면별로 분리 생성된 스위트. 신규 테스트는 이쪽에 추가. 계획서 10번 섹션(데이터 지속성)은 별도 파일 없이 `09-dashboard-and-storage.spec.ts`에 합쳐져 있어 `10-*` 파일이 없음. 테스트 이름은 `TC-NN: ...` 형식.
+  - `tests/ai-generated/`(`01-home-screen.spec.ts` ~ `12-preschool-play.spec.ts`, 총 102 TC) — `specs/quiz-app-test-plan.md` 테스트 계획서를 기반으로 화면별로 분리 생성된 스위트. 신규 테스트는 이쪽에 추가. 계획서 10번 섹션(데이터 지속성)은 별도 파일 없이 `09-dashboard-and-storage.spec.ts`에 합쳐져 있어 `10-*` 파일이 없음. 테스트 이름은 `TC-NN: ...` 형식.
 - `tests/seed.spec.ts`: 테스트 계획서의 각 섹션이 `**Seed:**`로 참조하는 시드 테스트(홈 화면 로드 + localStorage 3종 키 삭제). 다른 spec 실행 전에 자동 실행되는 것이 아니므로, 격리는 각 spec의 `test.beforeEach`에서 `localStorage.removeItem('quiz_game_history' | 'quiz_player_stats' | 'quiz_leaderboard')` 3종을 반복해 확보함 — 새 spec도 동일 패턴 적용. `testDir: './tests'`라 전체 실행 시 seed도 1개 테스트로 함께 실행됨.
 - `.mcp.json`이 `playwright-test` MCP 서버(`npx playwright run-test-mcp-server`)를 등록 — `.claude/agents/`에 정의된 `playwright-test-planner`/`playwright-test-generator`/`playwright-test-healer` 에이전트가 이 서버를 통해 계획 수립·테스트 생성·실패 테스트 수정을 수행.
 - `playwright-report/`, `test-results/`, `test-report-*.html`, `teacher-report-*.html`, `index.backup.*.html`은 생성물로 `.gitignore` 대상.
@@ -117,8 +117,8 @@ npm run test:ui             # Playwright UI 모드
 - `PLAY_MODES`(짝 맞추기 `memory`, 나는 누구일까요? `whoami`)는 미취학 프로필의 모드 카드에만 추가됨. `.play-card`·`#play-section`은 `min-width: 1024px`에서만 보이고, `startGame()`도 `isPcScreen()`으로 한 번 더 막음.
 - 설정은 `playSetup`(theme·size·players·topic)에 유지, `renderPlaySetup()`이 모드 선택 화면에 표시.
 - 퀴즈 이력·통계·순위에 저장하지 않음. 최고 기록만 `savePlayBest()`로 `STORAGE_PLAY`에 저장(둘이 하는 짝 맞추기는 저장 안 함).
-- 짝 맞추기: `memoryState`, `MEMORY_THEMES`(주제 4개 × 그림 8종), `MEMORY_SIZES`. 뒷면 카드에는 그림을 DOM에 넣지 않음. 별: 시도 횟수가 짝 수의 2배 이하 3개, 3배 이하 2개, 그 외 1개.
-- 읽어 주는 말에는 '짝'을 쓰지 않음 (Windows 음성 Heami에서 '작'처럼 들림) — '같은 그림을 찾았어요'로 읽음. 화면 글자는 '짝' 그대로.
+- 짝 맞추기: `memoryState`, `MEMORY_THEMES`(주제 4개 × 그림 8종), `MEMORY_SIZES`(8·12·16·24·32장). 24장·32장은 고른 주제의 8종을 모두 넣고 나머지는 다른 주제에서 채움. 뒷면 카드에는 그림을 DOM에 넣지 않음. 별: 시도 횟수가 짝 수의 2배 이하 3개, 3배 이하 2개, 그 외 1개.
+- 짝을 맞히면 말 대신 `playMatchChime()`('딩동댕' 효과음, Web Audio로 생성·음원 파일 없음)만 재생. 시작·결과 안내 말에는 '짝'을 쓰지 않고 '같은 그림'으로 읽음 (Windows 음성 Heami에서 '작'처럼 들림). 화면 글자는 '짝' 그대로.
 - 나는 누구일까요?: `whoState`, `WHO_TOPICS`(`[이름, 이미지, 힌트 4개]`, 어려운 힌트 → 쉬운 힌트). 보기 8개는 같은 주제에서 뽑음. 틀리면 다음 힌트가 자동으로 열리고, 힌트 1개 3별·2개 2별·3개 이상 1별. 마지막 힌트로는 반드시 하나로 정해져야 하고 힌트에 이름이 들어가면 안 됨.
 - **카드 그림은 저작권 때문에 모두 새로 그린 SVG**: 토토로·뽀로로는 캐릭터를 그리지 않고 소재(도토리·눈사람 등)만, 피터팬·인어공주는 원작 동화를 바탕으로 디즈니와 다른 모습(나뭇잎 옷, 금발·청록 꼬리)으로 그림. 새 그림도 이 원칙을 지키고, 사용자에게 먼저 보여 확인받을 것.
 

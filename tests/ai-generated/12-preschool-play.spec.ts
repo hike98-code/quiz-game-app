@@ -64,6 +64,10 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
       Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
         speak: (u: any) => w.__spoken.push(u.text), cancel() {}, getVoices: () => [], addEventListener() {},
       } });
+      // 효과음으로 울린 음의 높이를 기록한다
+      w.__notes = [];
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (when?: number) { w.__notes.push(Math.round(this.frequency.value)); return start.call(this, when); };
     });
 
     // 1. 피터팬 이야기 · 보통 12장 · 혼자로 시작한다
@@ -85,11 +89,12 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
     await expect(page.getByText('6번 만에 6쌍을 찾았어요.')).toBeVisible();
     await expect(page.getByText('🏆 최고 기록이에요!')).toBeVisible();
 
-    // expect: 읽는 말은 '같은 그림'을 쓰고, '작'처럼 들리는 '짝'은 쓰지 않는다
+    // expect: 짝을 찾을 때마다 말 없이 '딩동댕'(미·솔·도) 효과음만 난다
+    expect(await page.evaluate(() => (window as any).__notes)).toEqual(Array(6).fill([659, 784, 1047]).flat());
+
+    // expect: 읽는 말은 시작 안내와 결과뿐이고, '작'처럼 들리는 '짝'은 쓰지 않는다
     const spoken: string[] = await page.evaluate(() => (window as any).__spoken);
-    expect(spoken).toContain(`${names[0]}! 같은 그림을 찾았어요.`);
-    expect(spoken).toContain('같은 그림을 모두 찾았어요! 정말 잘했어요! 최고 기록이에요!');
-    expect(spoken.filter(t => t.includes('짝'))).toEqual([]);
+    expect(spoken).toEqual(['같은 그림 두 장을 찾아보세요!', '같은 그림을 모두 찾았어요! 정말 잘했어요! 최고 기록이에요!']);
 
     // expect: 놀이 기록만 저장되고 퀴즈 이력·통계·순위에는 섞이지 않는다
     const saved = await page.evaluate(() => ({
@@ -139,6 +144,40 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
     // expect: 이긴 쪽을 알려 주고, 둘이 한 판은 최고 기록에 저장하지 않는다
     await expect(page.getByRole('heading', { name: '🐻 곰 이겼어요!' })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('quiz_play_best'))).toBeNull();
+  });
+
+  test('TC-102: 짝 맞추기 - 24장·32장은 고른 주제 그림을 모두 넣고 다른 주제로 채우기', async ({ page }) => {
+    for (const [chip, count] of [['도전 24장', 24], ['최강 32장', 32]] as const) {
+      // 1. 인어공주 이야기와 큰 카드 수를 고른다
+      await openModes(page);
+      await page.locator('.mode-card[data-id="memory"]').click();
+      await page.locator('.play-chip', { hasText: '인어공주 이야기' }).click();
+      await expect(page.locator('.play-note')).toHaveCount(0);
+      await page.locator('.play-chip', { hasText: chip }).click();
+      // expect: 다른 주제 그림이 함께 나온다고 안내한다
+      await expect(page.locator('.play-note')).toBeVisible();
+
+      // 2. 시작한다
+      await page.getByRole('button', { name: '▶ 시작하기' }).click();
+      // expect: 모든 그림이 정확히 두 장씩 있고, 고른 주제의 그림 8종이 모두 들어 있다
+      await expect(page.locator('.mem-card')).toHaveCount(count);
+      const names = await cardNames(page);
+      const kinds = [...new Set(names)];
+      expect(kinds).toHaveLength(count / 2);
+      expect(kinds.every(k => names.filter(n => n === k).length === 2)).toBe(true);
+      const theme: string[] = await page.evaluate(() => eval("MEMORY_THEMES.find(t => t.id === 'ocean').cards.map(c => c[0])"));
+      expect(theme.every(n => kinds.includes(n))).toBe(true);
+    }
+
+    // 3. 32장의 짝을 모두 찾는다
+    const names = await cardNames(page);
+    for (const name of new Set(names)) {
+      await card(page, names.indexOf(name)).click();
+      await card(page, names.lastIndexOf(name)).click();
+    }
+    // expect: 32장 기록이 따로 저장된다
+    await expect(page.getByText('16번 만에 16쌍을 찾았어요.')).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('quiz_play_best')!))).toEqual({ 'memory-master': { stars: 3, value: 16 } });
   });
 
   test('TC-99: 나는 누구일까요? - 힌트가 늘수록 별이 줄고 10문제를 풀면 결과 표시', async ({ page }) => {
@@ -224,7 +263,7 @@ test.describe('미취학 놀이 (Preschool Play)', () => {
         await page.locator(`.mode-card[data-id="${mode}"]`).click();
         await fits(`${viewport.width} ${mode} 설정`);
       }
-      for (const size of ['easy', 'normal', 'hard']) {
+      for (const size of ['easy', 'normal', 'hard', 'expert', 'master']) {
         await page.evaluate(s => eval(`gameState.mode = 'memory'; playSetup.size = '${s}'; startGame()`), size);
         await fits(`${viewport.width} 카드 ${size}`);
       }
